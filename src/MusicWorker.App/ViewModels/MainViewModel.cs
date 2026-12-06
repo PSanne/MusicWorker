@@ -706,6 +706,26 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Mehrere Aufnahmen desselben Stücks laden, als Spuren ins Mischpult legen und zeitlich abgleichen.</summary>
+    [RelayCommand(CanExecute = nameof(CanOpen))]
+    private async Task SyncRecordingsAsync()
+    {
+        var paths = _dialogs.ShowOpenFilesDialog(AudioFileService.OpenFilter, "Aufnahmen zum Abgleichen auswählen (mehrere mit Strg oder Umschalt)");
+        if (paths.Count == 0)
+        {
+            return;
+        }
+
+        if (paths.Count < 2)
+        {
+            _dialogs.ShowInfo("Bitte mindestens zwei Aufnahmen auswählen (mit gedrückter Strg-Taste mehrere anklicken). Die erste dient als Referenz, alle anderen werden daran ausgerichtet.", "Mehrere Aufnahmen abgleichen");
+            return;
+        }
+
+        SelectedMainTab = 1;
+        await Mixer.LoadAndSyncAsync(paths);
+    }
+
     /// <summary>Öffnet eine Datei direkt (z. B. per Drag &amp; Drop oder Kommandozeile).</summary>
     /// <summary>Datei aus der Kommandozeile bzw. per Doppelklick: Projekte ins Mischpult, Audio in den Editor.</summary>
     public async Task OpenPathAsync(string path)
@@ -2792,7 +2812,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         IRelayCommand[] commands =
         [
-            OpenCommand, OpenRecentCommand, ExportCommand, ExportChannelsCommand,
+            OpenCommand, OpenRecentCommand, SyncRecordingsCommand, ExportCommand, ExportChannelsCommand,
             AddEditorAudioAsTrackCommand, ApplyToLinkedClipCommand, OpenMixdownInEditorCommand,
             KeepLeftChannelCommand, KeepRightChannelCommand,
             PlayCommand, PauseCommand, StopCommand, TogglePlayPauseCommand,

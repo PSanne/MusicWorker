@@ -10,6 +10,24 @@ Musikliebhaber ohne Vorkenntnisse. **Version 1.0** umfasst:
 - **Noten:** Piano-Roll, Instrumente und SoundFonts, MIDI, **Akkorde, Akkordfolgen, Arpeggiator, Schlagzeug-Raster** und ein **Notenblatt** zum Drucken oder als PDF
 - **Sicherheit & Hilfe:** automatische Sicherung, Marker, Handbuch (F1) und Update-Hinweis
 - **Design (seit 1.1):** *Ansicht → Design* – Hell, Dunkel (dunkles Grau mit heller Schrift) oder wie in Windows eingestellt; wechselt sofort und wird gespeichert
+- **Aufnahmen abgleichen (seit 1.3):** mehrere Aufnahmen desselben Stücks (Handy, Rekorder, Mischpult …) automatisch sample-genau übereinanderlegen – auch wenn die Geräte unterschiedlich schnell liefen
+
+## Aufnahmen abgleichen (Version 1.3)
+
+Wer dasselbe Stück mit mehreren Geräten gleichzeitig aufnimmt, bekommt Dateien, die zu unterschiedlichen Zeiten
+beginnen. MusicWorker legt sie automatisch genau übereinander:
+
+| Weg | So geht's |
+|---|---|
+| **Datei → Mehrere Aufnahmen abgleichen …** | Alle Dateien auf einmal auswählen (Strg/Umschalt). Die erste ist die Referenz; MusicWorker legt alle als Spuren ins Mischpult, richtet sie aus und wechselt dorthin. Auch im Menü *Projekt*. |
+| **Mischpult: Knopf *Synchronisieren*** | Für Spuren, die schon im Projekt liegen: Clip der Referenzspur anklicken, *Synchronisieren* – alle anderen Spuren werden daran ausgerichtet. |
+
+- **Robust:** funktioniert mit verschiedenen Mikrofonen, Lautstärken, Raumklang, Abtastraten und Kanalzahlen.
+- **Genau:** auf ein Sample genau; Aufnahmen, die *früher* begonnen haben, werden ebenfalls richtig eingeordnet.
+- **Drift:** Laufen die Geräte minimal unterschiedlich schnell (typisch bei Handys), driften lange Aufnahmen
+  auseinander. Das wird gemessen und durch eine winzige Geschwindigkeitsanpassung ausgeglichen.
+- **Ehrlich:** Ein Hinweisfenster zeigt für jede Spur Versatz, Sicherheit und Drift. Passt eine Spur nicht
+  eindeutig (anderes Stück), bleibt sie liegen. Alles ist mit Strg+Z in einem Schritt rückgängig.
 
 ## Stimme & KI (Version 0.15)
 
@@ -326,6 +344,7 @@ die Oberfläche nur in `MusicWorker.App`. So können Mehrspur- und Noten-Editor 
 - [x] **v1.0 – Feinschliff (Sprint 9):** Handbuch auf den neuen Stand, Gesamttest
 - [x] **v1.1 – Dunkles Design:** Umschalten zwischen Hell, Dunkel und „Wie Windows“
 - [x] **v1.2 – .NET 10:** Umstellung auf die aktuelle Langzeit-Version von .NET
+- [x] **v1.3 – Aufnahmen abgleichen:** mehrere Aufnahmen automatisch synchronisieren (Versatz und Drift)
 - [ ] **Danach – Aussehen:** weitere Gestaltung der Oberfläche (übernimmt der Auftraggeber)
 
 Den Sprint-Plan mit Status gibt es auch als Board in Miro (*MusicWorker – Sprint-Plan*).
@@ -694,6 +713,25 @@ was bewusst so gebaut ist und was sich später leicht ändern lässt.
   nichts zusätzlich installiert werden.
 - **Bibliotheken unverändert.** Alle verwendeten Pakete laufen auch unter .NET 10. Grund: kleinstmöglicher
   Umstieg, nur die Zielplattform wechselt.
+
+### v1.3 – Aufnahmen abgleichen
+- **Abgleich im Mischpult, Einstieg auch im Editor-Menü *Datei*.** Grund: Der Editor zeigt immer genau eine
+  Datei; mehrere Aufnahmen übereinander zu sehen und anzuhören geht nur mit Spuren. Der Menüpunkt *Datei →
+  Mehrere Aufnahmen abgleichen …* führt deshalb direkt ins Mischpult.
+- **Zweistufiger Abgleich: grob über Einsätze, fein über die Wellenform (GCC-PHAT).** Grund: Der Vergleich der
+  Toneinsätze im 10-ms-Raster ist auch bei stundenlangen Aufnahmen schnell und unempfindlich gegen Lautstärke und
+  Klangfarbe; die Feinsuche vergleicht dann nur noch die Phase der Wellenform und trifft so auf ein Sample genau,
+  auch wenn Mikrofone und Räume verschieden klingen. Die drei besten Grob-Kandidaten werden fein geprüft, damit
+  sich wiederholende Takte nicht zu einem Versatz um einen Takt führen.
+- **Drift messen statt nur verschieben.** Grund: Zwei Geräte laufen nie exakt gleich schnell (oft 20 – 100
+  Millionstel). Bei einer Stunde sind das bis zu 0,4 s – hörbar als Echo. Bei mindestens 40 s Überlappung wird
+  der Versatz am Anfang und Ende gemessen und die Aufnahme minimal in der Geschwindigkeit angepasst. Kleinere
+  Abweichungen (unter 5 ppm) werden ignoriert.
+- **Unsichere Treffer werden nicht angewendet.** Grund: Lieber eine Spur liegen lassen und darauf hinweisen, als
+  sie an eine falsche Stelle zu schieben. Die Sicherheit misst, wie weit der Treffer über zufälligen
+  Übereinstimmungen liegt.
+- **Ganze Spuren verschieben.** Grund: Liegen auf einer Spur mehrere Clips, bleiben ihre Abstände erhalten.
+  Liegt eine Aufnahme vor der Referenz, rutscht alles gemeinsam nach rechts, statt Audio abzuschneiden.
 
 ## Verwendete Bibliotheken
 

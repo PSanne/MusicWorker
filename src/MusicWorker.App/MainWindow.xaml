@@ -282,6 +282,9 @@
                 <MenuItem Header="_Exportieren …" Command="{Binding ExportCommand}" InputGestureText="Strg+E" />
                 <MenuItem Header="_Kanäle als Mono-Dateien exportieren …" Command="{Binding ExportChannelsCommand}" />
                 <Separator />
+                <MenuItem Header="_Mehrere Aufnahmen abgleichen …" Command="{Binding SyncRecordingsCommand}"
+                          ToolTip="Mehrere Aufnahmen desselben Stücks (z. B. Handy, Rekorder, Mischpult) auswählen – MusicWorker legt sie als Spuren ins Mischpult und richtet sie zeitlich genau aufeinander aus." />
+                <Separator />
                 <MenuItem Header="Automatisch _sichern (alle 2 Minuten)" IsCheckable="True" IsChecked="{Binding IsAutosaveEnabled, Mode=TwoWay}"
                           ToolTip="Sichert ungespeicherte Arbeit regelmäßig in einen eigenen Ordner. Nach einem Absturz bietet MusicWorker beim nächsten Start die Wiederherstellung an." />
                 <Separator />
@@ -295,6 +298,9 @@
                 <Separator />
                 <MenuItem Header="Spur aus _Datei …" Command="{Binding Mixer.AddTrackFromFileCommand}" />
                 <MenuItem Header="_Editor-Datei als Spur hinzufügen" Command="{Binding AddEditorAudioAsTrackCommand}" />
+                <MenuItem Header="Mehrere _Aufnahmen abgleichen …" Command="{Binding SyncRecordingsCommand}" />
+                <MenuItem Header="Spuren _synchronisieren" Command="{Binding Mixer.SyncTracksCommand}"
+                          ToolTip="Alle Spuren an der Spur des gewählten Clips ausrichten (Versatz und Gangunterschied werden automatisch erkannt)" />
                 <MenuItem Header="_Gruppe hinzufügen" Command="{Binding Mixer.AddGroupCommand}" />
                 <Separator />
                 <MenuItem Header="_Mixdown exportieren …" Command="{Binding Mixer.ExportMixdownCommand}" />
@@ -1657,6 +1663,8 @@
                                     ToolTip="Clip-Mischung: alle hörbaren Spuren zu einer neuen Spur mischen (Quellen werden stummgeschaltet)" />
                             <Button Style="{DynamicResource ToolButton}" Command="{Binding Mixer.SeparateClipVocalsCommand}" Content="Gesang trennen (KI)"
                                     ToolTip="Gesang und Begleitung des gewählten Clips per KI auf zwei neue Spuren trennen (das Original wird stummgeschaltet)" />
+                            <Button Style="{DynamicResource ToolButton}" Command="{Binding Mixer.SyncTracksCommand}" Content="Synchronisieren"
+                                    ToolTip="Spuren abgleichen: alle Aufnahmen an der Spur des gewählten Clips ausrichten – Versatz und Gangunterschied (Drift) werden automatisch erkannt und ausgeglichen" />
                         </ToolBar>
                         <ToolBar Band="1">
                             <ToggleButton Style="{DynamicResource ChannelToggle}" Content="Raster" IsChecked="{Binding Mixer.ShowGrid}"

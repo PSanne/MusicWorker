@@ -2622,7 +2622,7 @@ public sealed partial class MixerViewModel : ObservableObject, IDisposable
     {
         IRelayCommand[] commands =
         [
-            AddTrackFromFileCommand, DeleteSelectedClipCommand, OpenSelectedClipInEditorCommand,
+            AddTrackFromFileCommand, SyncTracksCommand, DeleteSelectedClipCommand, OpenSelectedClipInEditorCommand,
             SplitClipCommand, MergeWithNextClipCommand, AutoTrimClipCommand, ArrangeClipsCommand, BounceCommand,
             AddNoteTrackCommand, ImportMidiCommand, ExportMidiCommand, ToggleRecordCommand,
             LoopSelectedClipCommand,

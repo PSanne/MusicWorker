@@ -17,6 +17,12 @@ public sealed class WpfDialogService : IDialogService
         return Show(dialog) ? dialog.FileName : null;
     }
 
+    public IReadOnlyList<string> ShowOpenFilesDialog(string filter, string title)
+    {
+        var dialog = new OpenFileDialog { Title = title, Filter = filter, Multiselect = true };
+        return Show(dialog) ? dialog.FileNames : [];
+    }
+
     public string? ShowSaveFileDialog(string filter, string suggestedFileName, string title = "Exportieren")
     {
         var dialog = new SaveFileDialog

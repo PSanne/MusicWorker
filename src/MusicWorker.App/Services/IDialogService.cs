@@ -86,6 +86,9 @@ public interface IDialogService
 
     string? ShowOpenFileDialog(string filter);
 
+    /// <summary>Mehrere Dateien auswählen; leer = abgebrochen.</summary>
+    IReadOnlyList<string> ShowOpenFilesDialog(string filter, string title);
+
     string? ShowSaveFileDialog(string filter, string suggestedFileName, string title = "Exportieren");
 
     /// <summary>Fragt einen Zahlenwert ab; null = abgebrochen.</summary>
