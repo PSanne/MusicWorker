@@ -1545,7 +1545,7 @@ public sealed partial class MixerViewModel : ObservableObject, IDisposable
     private void AddGroup()
     {
         RecordUndo();
-        var group = new GroupViewModel($"Gruppe {Groups.Count + 1}", OnMixChanged);
+        var group = CreateGroup($"Gruppe {Groups.Count + 1}");
         Groups.Add(group);
         GroupChoices.Add(group);
         OnStructureChanged();
@@ -1795,7 +1795,14 @@ public sealed partial class MixerViewModel : ObservableObject, IDisposable
             var duckSources = new List<(TrackViewModel Track, int Source)>();
             foreach (var g in project.Groups)
             {
-                var group = new GroupViewModel(g.Name, OnMixChanged) { VolumeDb = g.VolumeDb, Mute = g.Mute };
+                var group = CreateGroup(g.Name);
+                group.VolumeDb = g.VolumeDb;
+                group.Mute = g.Mute;
+                if (g.EqualizerGains is { Count: var count } gains && count == EqualizerSettings.BandFrequencies.Count)
+                {
+                    group.LoadEqualizer(new EqualizerSettings(gains, g.EqualizerPreampDb));
+                }
+
                 Groups.Add(group);
                 GroupChoices.Add(group);
             }
@@ -2270,7 +2277,14 @@ public sealed partial class MixerViewModel : ObservableObject, IDisposable
         LoopStart = LoopStart,
         LoopEnd = LoopEnd,
         Markers = Markers.Select(m => new ProjectMarker { Name = m.Name, Frame = m.Frame }).ToList(),
-        Groups = Groups.Select(g => new ProjectGroup { Name = g.Name, VolumeDb = g.VolumeDb, Mute = g.Mute }).ToList(),
+        Groups = Groups.Select(g => new ProjectGroup
+        {
+            Name = g.Name,
+            VolumeDb = g.VolumeDb,
+            Mute = g.Mute,
+            EqualizerGains = g.HasEqualizer ? g.EqualizerSettings.GainsDb.ToList() : null,
+            EqualizerPreampDb = g.HasEqualizer ? g.EqualizerSettings.PreampDb : 0,
+        }).ToList(),
         Buses = [ToProjectBus(HallBus), ToProjectBus(EchoBus)],
     };
 
@@ -2323,7 +2337,7 @@ public sealed partial class MixerViewModel : ObservableObject, IDisposable
         IReadOnlyList<AutomationLane> Automation, AutomationTarget ShownAutomation, int DuckSource, double DuckAmount, double DuckThreshold,
         InstrumentSpec? Instrument, double Height = TrackViewModel.DefaultHeight);
 
-    private sealed record GroupState(string Name, double VolumeDb, bool Mute);
+    private sealed record GroupState(string Name, double VolumeDb, bool Mute, EqualizerSettings Equalizer);
 
     private sealed record MixerState(TrackState[] Tracks, GroupState[] Groups, int SelectedTrack, int SelectedClip, int NextColor, IReadOnlyList<Marker> Markers, double Bpm, IReadOnlyList<TempoChange> TempoChanges);
 
@@ -2367,7 +2381,7 @@ public sealed partial class MixerViewModel : ObservableObject, IDisposable
                 t.Clips.Select(c => new ClipState(c.Audio, c.StartFrame, c.SavedFileName, c.SavedAudio, c.SavedProjectPath, c.Notes, c.LengthTicks, c.Takes, c.Comp, c.FadeInFrames, c.FadeOutFrames)).ToArray(),
                 t.Automation, t.ShownAutomation, DuckIndex(t), t.DuckAmount, t.DuckThreshold, t.Instrument, t.Height))
                 .ToArray(),
-            Groups.Select(g => new GroupState(g.Name, g.VolumeDb, g.Mute)).ToArray(),
+            Groups.Select(g => new GroupState(g.Name, g.VolumeDb, g.Mute, g.EqualizerSettings)).ToArray(),
             selectedTrack,
             selectedClip,
             _nextColor,
@@ -2392,7 +2406,10 @@ public sealed partial class MixerViewModel : ObservableObject, IDisposable
         Groups.Clear();
         foreach (var g in state.Groups)
         {
-            var group = new GroupViewModel(g.Name, OnMixChanged) { VolumeDb = g.VolumeDb, Mute = g.Mute };
+            var group = CreateGroup(g.Name);
+            group.VolumeDb = g.VolumeDb;
+            group.Mute = g.Mute;
+            group.LoadEqualizer(g.Equalizer);
             Groups.Add(group);
             GroupChoices.Add(group);
         }

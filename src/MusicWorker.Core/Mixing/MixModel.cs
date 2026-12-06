@@ -77,8 +77,15 @@ public sealed record MixTrack(
     }
 }
 
-/// <summary>Eine Gruppe: Ihr Fader und Mute wirken auf alle zugeordneten Spuren.</summary>
-public sealed record MixGroup(double VolumeDb = 0, bool Mute = false);
+/// <summary>Eine Gruppe: Ihr Fader, Mute und Equalizer wirken auf alle zugeordneten Spuren.</summary>
+/// <param name="VolumeDb">Gruppen-Fader in dB (zusätzlich zum Fader der Spur).</param>
+/// <param name="Mute">Alle Spuren der Gruppe stumm.</param>
+/// <param name="Equalizer">
+/// Gemeinsamer 15-Band-Equalizer (null = aus). Er wirkt auf jede Spur der Gruppe nach ihren eigenen
+/// Insert-Effekten – weil ein Equalizer linear ist, klingt das genau so, als würde die Summe der Gruppe
+/// entzerrt; die Sends zu Hall und Echo enthalten ihn ebenfalls.
+/// </param>
+public sealed record MixGroup(double VolumeDb = 0, bool Mute = false, EqualizerSettings? Equalizer = null);
 
 /// <summary>Art des Effekts auf einem Effekt-Bus.</summary>
 public enum BusEffect

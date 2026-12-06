@@ -86,6 +86,41 @@ public class MixEngineTests
     }
 
     [Fact]
+    public void Group_equalizer_shapes_all_members_together()
+    {
+        const int rate = 44100;
+        AudioBuffer Sine(double hz) => new(Enumerable.Range(0, rate).Select(i => (float)(0.1 * Math.Sin(2 * Math.PI * hz * i / rate))).ToArray(), rate, 1);
+        double Rms(AudioBuffer b) => Math.Sqrt(Enumerable.Range(rate / 2, rate / 2).Average(f => (double)b.GetSample(f, 0) * b.GetSample(f, 0)));
+        var gains = new double[EqualizerSettings.BandFrequencies.Count];
+        gains[8] = 12; // 1 kHz
+        var eq = new EqualizerSettings(gains);
+        var tracks = new[]
+        {
+            new MixTrack([new MixClip(Sine(1000), 0)], GroupIndex: 0),
+            new MixTrack([new MixClip(Sine(1000), 0)], GroupIndex: 0),
+            new MixTrack([new MixClip(Sine(1000), 0)]), // nicht in der Gruppe
+        };
+
+        var flat = Mix(new MixSnapshot(rate, tracks, [new MixGroup()], []));
+        var boosted = Mix(new MixSnapshot(rate, tracks, [new MixGroup(Equalizer: eq)], []));
+
+        // Ohne EQ: 3 gleiche Spuren. Mit EQ: 2 davon um 12 dB (×3,98) lauter → (2 × 3,98 + 1) / 3 ≈ 2,99-fach.
+        double ratio = Rms(boosted) / Rms(flat);
+        Assert.InRange(ratio, 2.85, 3.1);
+    }
+
+    [Fact]
+    public void Neutral_group_equalizer_changes_nothing()
+    {
+        var clip = new MixClip(Constant(0.5f, 10, 2), 0);
+        var tracks = new[] { new MixTrack([clip], GroupIndex: 0) };
+
+        var mix = Mix(new MixSnapshot(Rate, tracks, [new MixGroup(Equalizer: EqualizerSettings.Neutral)], []));
+
+        Assert.Equal(0.5f, mix.GetSample(5, 0), 1e-6f);
+    }
+
+    [Fact]
     public void Group_fader_and_mute_affect_all_members()
     {
         var clip = new MixClip(Constant(1f, 10, 2), 0);

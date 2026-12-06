@@ -86,6 +86,12 @@ public interface IDialogService
 
     string? ShowOpenFileDialog(string filter);
 
+    /// <summary>
+    /// Zeigt einen Equalizer in einem eigenen Fenster (nicht modal: Wiedergabe und Mischpult bleiben bedienbar).
+    /// Ist für diesen Equalizer schon ein Fenster offen, wird es nach vorn geholt.
+    /// </summary>
+    void ShowEqualizer(MusicWorker.App.ViewModels.EqualizerViewModel equalizer, string title, string hint);
+
     /// <summary>Mehrere Dateien auswählen; leer = abgebrochen.</summary>
     IReadOnlyList<string> ShowOpenFilesDialog(string filter, string title);
 

@@ -17,6 +17,23 @@ public sealed class WpfDialogService : IDialogService
         return Show(dialog) ? dialog.FileName : null;
     }
 
+    private readonly Dictionary<MusicWorker.App.ViewModels.EqualizerViewModel, EqualizerWindow> _equalizerWindows = [];
+
+    public void ShowEqualizer(MusicWorker.App.ViewModels.EqualizerViewModel equalizer, string title, string hint)
+    {
+        if (_equalizerWindows.TryGetValue(equalizer, out var open))
+        {
+            open.Title = title;
+            open.Activate();
+            return;
+        }
+
+        var window = new EqualizerWindow(equalizer, hint) { Owner = Owner, Title = title };
+        window.Closed += (_, _) => _equalizerWindows.Remove(equalizer);
+        _equalizerWindows[equalizer] = window;
+        window.Show();
+    }
+
     public IReadOnlyList<string> ShowOpenFilesDialog(string filter, string title)
     {
         var dialog = new OpenFileDialog { Title = title, Filter = filter, Multiselect = true };

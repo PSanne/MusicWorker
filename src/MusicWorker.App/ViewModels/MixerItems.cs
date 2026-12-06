@@ -469,19 +469,54 @@ public sealed partial class GroupViewModel : ObservableObject
     [ObservableProperty]
     private bool _mute;
 
+    private EqualizerSettings _equalizerSettings = EqualizerSettings.Neutral;
+
     public GroupViewModel(string name, Action changed, bool isNone = false)
     {
         _name = name;
         _changed = changed;
         IsNone = isNone;
+        Equalizer = new EqualizerViewModel(EqualizerSettings.Neutral);
+        Equalizer.SettingsChanged += OnEqualizerSettingsChanged;
     }
+
+    /// <summary>Der gemeinsame Equalizer hat sich geändert; mitgeliefert wird die Einstellung davor (für Rückgängig).</summary>
+    public event Action<GroupViewModel, EqualizerSettings>? EqualizerChanged;
 
     /// <summary>Platzhalter „Keine Gruppe“ für die Auswahlliste.</summary>
     public bool IsNone { get; }
 
     public string VolumeText => TrackViewModel.FormatDb(VolumeDb);
 
-    public MixGroup ToMixGroup() => new(VolumeDb, Mute);
+    /// <summary>Gemeinsamer 15-Band-Equalizer für alle Spuren der Gruppe.</summary>
+    public EqualizerViewModel Equalizer { get; }
+
+    public EqualizerSettings EqualizerSettings => _equalizerSettings;
+
+    public bool HasEqualizer => !_equalizerSettings.IsNeutral;
+
+    public string EqualizerButtonText => HasEqualizer ? "Equalizer (an) …" : "Equalizer …";
+
+    public MixGroup ToMixGroup() => new(VolumeDb, Mute, HasEqualizer ? _equalizerSettings : null);
+
+    /// <summary>Setzt den Equalizer ohne Rückgängig-Eintrag (Laden, Rückgängig).</summary>
+    public void LoadEqualizer(EqualizerSettings settings)
+    {
+        var handler = EqualizerChanged;
+        EqualizerChanged = null;
+        Equalizer.LoadSettings(settings);
+        EqualizerChanged = handler;
+    }
+
+    private void OnEqualizerSettingsChanged(object? sender, EventArgs e)
+    {
+        var before = _equalizerSettings;
+        _equalizerSettings = Equalizer.ToSettings();
+        OnPropertyChanged(nameof(HasEqualizer));
+        OnPropertyChanged(nameof(EqualizerButtonText));
+        EqualizerChanged?.Invoke(this, before);
+        _changed();
+    }
 
     public override string ToString() => Name;
 

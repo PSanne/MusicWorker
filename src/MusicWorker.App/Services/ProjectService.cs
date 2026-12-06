@@ -171,6 +171,11 @@ public sealed class ProjectGroup
     public double VolumeDb { get; set; }
 
     public bool Mute { get; set; }
+
+    /// <summary>Gemeinsamer Equalizer: 15 Bänder in dB (null = aus).</summary>
+    public List<double>? EqualizerGains { get; set; }
+
+    public double EqualizerPreampDb { get; set; }
 }
 
 public sealed class ProjectBus

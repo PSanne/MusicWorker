@@ -37,8 +37,11 @@ public partial class MixerViewModel
             return;
         }
 
+        // Als Gruppe zusammenfassen: gemeinsamer Fader, Mute und Equalizer für alle Aufnahmen
+        var group = GroupTracks(added, "Aufnahmen");
         SelectedClip = added[0].Clips.First(c => !c.IsNoteClip);
         await SyncAsync(added[0], added.Skip(1).ToList());
+        StatusText += $" Alle liegen in der Gruppe „{group.Name}“ – dort gibt es den gemeinsamen Equalizer.";
     }
 
     private static bool HasAudio(TrackViewModel track) => track.Clips.Any(c => !c.IsNoteClip);

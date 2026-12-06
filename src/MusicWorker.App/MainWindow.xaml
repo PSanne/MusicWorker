@@ -1832,7 +1832,11 @@
                                                     <TextBlock Style="{StaticResource StripText}" FontFamily="Consolas" Text="{Binding VolumeText}" />
                                                     <ToggleButton Style="{StaticResource StripToggle}" Margin="0,4,0,0" HorizontalAlignment="Center" Content="M"
                                                                   IsChecked="{Binding Mute}" ToolTip="Alle Spuren der Gruppe stumm" />
-                                                    <Button Style="{StaticResource StripButton}" Margin="0,70,0,0" Content="Gruppe entfernen"
+                                                    <Button Style="{StaticResource StripButton}" Margin="0,40,0,0" Content="{Binding EqualizerButtonText}"
+                                                            Command="{Binding DataContext.Mixer.OpenGroupEqualizerCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            ToolTip="Gemeinsamer 15-Band-Equalizer: entzerrt alle Spuren der Gruppe zusammen (z. B. mehrere Aufnahmen desselben Stücks)" />
+                                                    <Button Style="{StaticResource StripButton}" Margin="0,8,0,0" Content="Gruppe entfernen"
                                                             Command="{Binding DataContext.Mixer.RemoveGroupCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                             CommandParameter="{Binding}" />
                                                 </StackPanel>

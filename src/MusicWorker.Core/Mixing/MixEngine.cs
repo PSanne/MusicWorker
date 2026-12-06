@@ -35,6 +35,8 @@ public sealed class MixEngine
     private float[] _panStereo = [];
     private float[][] _busBuffers = [];
     private InsertChain?[] _trackInserts = [];
+    private EqualizerProcessor?[] _groupEqs = [];
+    private EqualizerSettings?[] _groupEqSettings = [];
     private InsertChain? _masterInserts;
     private MasterLimiter? _limiter;
 
@@ -110,7 +112,14 @@ public sealed class MixEngine
 
             var highPassLane = track.LaneFor(AutomationTarget.HighPass);
             bool hasInserts = track.Inserts is { IsNeutral: false } || highPassLane is not null;
-            if (!hasAudio && !hasInserts)
+            var groupEq = group?.Equalizer is { IsNeutral: false } eq ? eq : null;
+            if (groupEq is null)
+            {
+                _groupEqs[t] = null;
+                _groupEqSettings[t] = null;
+            }
+
+            if (!hasAudio && !hasInserts && groupEq is null)
             {
                 continue;
             }
@@ -119,6 +128,19 @@ public sealed class MixEngine
             if (hasInserts)
             {
                 ProcessInserts(t, track, highPassLane, position, buffer, frames);
+            }
+
+            // Danach der gemeinsame Equalizer der Gruppe
+            if (groupEq is not null)
+            {
+                var processor = _groupEqs[t] ??= new EqualizerProcessor(_sampleRate, 2, groupEq);
+                if (!ReferenceEquals(_groupEqSettings[t], groupEq))
+                {
+                    processor.Update(groupEq);
+                    _groupEqSettings[t] = groupEq;
+                }
+
+                processor.Process(buffer);
             }
 
             ApplyGain(buffer, faderDb, track.LaneFor(AutomationTarget.Volume), position, frames);
@@ -405,6 +427,8 @@ public sealed class MixEngine
         {
             Volatile.Write(ref _trackPeaks, new float[trackCount]);
             _trackInserts = new InsertChain?[trackCount];
+            _groupEqs = new EqualizerProcessor?[trackCount];
+            _groupEqSettings = new EqualizerSettings?[trackCount];
             _trackBuffers = new float[trackCount][];
             _active = new bool[trackCount];
             _ducked = new bool[trackCount];

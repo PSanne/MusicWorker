@@ -11,6 +11,7 @@ Musikliebhaber ohne Vorkenntnisse. **Version 1.0** umfasst:
 - **Sicherheit & Hilfe:** automatische Sicherung, Marker, Handbuch (F1) und Update-Hinweis
 - **Design (seit 1.1):** *Ansicht → Design* – Hell, Dunkel (dunkles Grau mit heller Schrift) oder wie in Windows eingestellt; wechselt sofort und wird gespeichert
 - **Aufnahmen abgleichen (seit 1.3):** mehrere Aufnahmen desselben Stücks (Handy, Rekorder, Mischpult …) automatisch sample-genau übereinanderlegen – auch wenn die Geräte unterschiedlich schnell liefen
+- **Gruppen-Equalizer (seit 1.4):** mehrere Spuren gemeinsam mit dem 15-Band-Equalizer entzerren – live während der Wiedergabe
 
 ## Aufnahmen abgleichen (Version 1.3)
 
@@ -26,6 +27,10 @@ beginnen. MusicWorker legt sie automatisch genau übereinander:
 - **Genau:** auf ein Sample genau; Aufnahmen, die *früher* begonnen haben, werden ebenfalls richtig eingeordnet.
 - **Drift:** Laufen die Geräte minimal unterschiedlich schnell (typisch bei Handys), driften lange Aufnahmen
   auseinander. Das wird gemessen und durch eine winzige Geschwindigkeitsanpassung ausgeglichen.
+- **Gemeinsam bearbeiten (seit 1.4):** Die abgeglichenen Aufnahmen landen in der Gruppe „Aufnahmen“. Ein Klick auf
+  **Equalizer …** im Gruppen-Kanalzug öffnet den 15-Band-Equalizer mit Voreinstellungen, der auf alle Aufnahmen
+  zugleich wirkt – jede Reglerbewegung ist sofort zu hören. Das funktioniert genauso mit jeder selbst angelegten
+  Gruppe (*+ Gruppe*, dann im Kanalzug der Spuren die Gruppe wählen).
 - **Ehrlich:** Ein Hinweisfenster zeigt für jede Spur Versatz, Sicherheit und Drift. Passt eine Spur nicht
   eindeutig (anderes Stück), bleibt sie liegen. Alles ist mit Strg+Z in einem Schritt rückgängig.
 
@@ -345,6 +350,7 @@ die Oberfläche nur in `MusicWorker.App`. So können Mehrspur- und Noten-Editor 
 - [x] **v1.1 – Dunkles Design:** Umschalten zwischen Hell, Dunkel und „Wie Windows“
 - [x] **v1.2 – .NET 10:** Umstellung auf die aktuelle Langzeit-Version von .NET
 - [x] **v1.3 – Aufnahmen abgleichen:** mehrere Aufnahmen automatisch synchronisieren (Versatz und Drift)
+- [x] **v1.4 – Gruppen-Equalizer:** mehrere Spuren gemeinsam entzerren
 - [ ] **Danach – Aussehen:** weitere Gestaltung der Oberfläche (übernimmt der Auftraggeber)
 
 Den Sprint-Plan mit Status gibt es auch als Board in Miro (*MusicWorker – Sprint-Plan*).
@@ -732,6 +738,23 @@ was bewusst so gebaut ist und was sich später leicht ändern lässt.
   Übereinstimmungen liegt.
 - **Ganze Spuren verschieben.** Grund: Liegen auf einer Spur mehrere Clips, bleiben ihre Abstände erhalten.
   Liegt eine Aufnahme vor der Referenz, rutscht alles gemeinsam nach rechts, statt Audio abzuschneiden.
+
+### v1.4 – Gruppen-Equalizer
+- **Equalizer an der Gruppe statt Mehrfachauswahl von Spuren.** Grund: Gruppen gibt es schon (gemeinsamer Fader
+  und Mute); der Equalizer passt genau dorthin, bleibt im Projekt gespeichert und lässt sich jederzeit wieder
+  öffnen. Eine Mehrfachauswahl müsste man jedes Mal neu treffen.
+- **Der volle 15-Band-Equalizer wie im Editor**, mit denselben Voreinstellungen. Grund: dieselbe Bedienung an
+  beiden Stellen; der kleine 3-Band-EQ im Kanalzug jeder Spur bleibt für die Feinabstimmung einzelner Spuren und
+  wirkt zusätzlich.
+- **Eigenes Fenster, nicht modal.** Grund: Während der Equalizer offen ist, kann man abspielen, anhalten und
+  zuhören – Klang einstellen geht nur mit den Ohren.
+- **Technisch wirkt der Gruppen-EQ auf jede Spur der Gruppe** (nach ihren eigenen Effekten). Grund: Ein Equalizer
+  ist linear, deshalb klingt das genau so wie die entzerrte Summe; zugleich gehen Hall- und Echo-Sends sowie der
+  Export von Einzelspuren automatisch mit dem Gruppen-Klang.
+- **Rückgängig fasst eine Reglerbewegung zusammen.** Grund: Beim Ziehen entstehen viele kleine Änderungen; ein
+  Strg+Z soll die ganze Bewegung zurücknehmen, nicht ein Zehntel-dB.
+- **Abgleichen legt automatisch die Gruppe „Aufnahmen“ an.** Grund: Wer mehrere Aufnahmen abgleicht, will sie
+  danach fast immer gemeinsam bearbeiten.
 
 ## Verwendete Bibliotheken
 
