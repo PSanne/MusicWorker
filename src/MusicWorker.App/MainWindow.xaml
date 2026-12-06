@@ -618,7 +618,7 @@
                             <TextBlock VerticalAlignment="Center" Text="{Binding LinkedClipText}" />
                         </DockPanel>
                     </Border>
-                    <!-- Live-Effekte: oben alle Effektfelder, darunter der Equalizer – alles gleichzeitig sichtbar -->
+                    <!-- Live-Effekte: links alle Effektfelder, rechts daneben der Equalizer – alles gleichzeitig sichtbar -->
                     <Border DockPanel.Dock="Bottom"
                             Visibility="{Binding IsEqualizerVisible, Converter={StaticResource BoolToVisibility}}"
                             MaxHeight="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=DockPanel}, Converter={StaticResource Fraction}, ConverterParameter=0.7}"
@@ -636,8 +636,14 @@
                                 <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource Theme.ForegroundDim}"
                                            Text="Fertige Klänge wie „Podcast-Stimme“ laden oder die aktuelle Einstellung aller Effekte als eigenes Preset speichern (z. B. „Meine Stimme“)." />
                             </StackPanel>
-                            <!-- Effekte über dem EQ: alle Felder gleich hoch, Reglerreihen auf gleicher Höhe (gemeinsame Zeilenhöhen) -->
-                            <WrapPanel Grid.IsSharedSizeScope="True">
+                            <!-- Links die Effektfelder, rechts daneben der Equalizer (auf Wunsch: alles auf einen Blick, ohne Scrollen) -->
+                            <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <!-- Effekte: alle Felder gleich hoch, Reglerreihen auf gleicher Höhe (gemeinsame Zeilenhöhen) -->
+                            <WrapPanel Grid.Column="0" Grid.IsSharedSizeScope="True">
                                 <GroupBox Margin="0,0,8,8" Padding="6,4" VerticalAlignment="Top">
                                     <GroupBox.Header>
                                         <StackPanel Orientation="Horizontal">
@@ -1327,7 +1333,9 @@
                             </WrapPanel>
 
                             <!-- Equalizer -->
-                            <StackPanel Width="615" HorizontalAlignment="Left" Margin="0,4,0,0">
+                            <Border Grid.Column="1" Margin="4,0,0,0" Padding="12,0,0,0" VerticalAlignment="Top"
+                                    BorderBrush="{DynamicResource Theme.PanelBorder}" BorderThickness="1,0,0,0">
+                            <StackPanel Width="615" HorizontalAlignment="Left">
                                 <WrapPanel>
                                     <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Text="Equalizer" />
                                     <CheckBox Margin="0,0,12,0" VerticalAlignment="Center" Content="Ein" IsChecked="{Binding IsEqualizerEnabled}"
@@ -1443,6 +1451,8 @@
                                     </Grid>
                                 </Grid>
                             </StackPanel>
+                            </Border>
+                            </Grid>
                         </StackPanel>
                         </ScrollViewer>
                     </Border>

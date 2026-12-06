@@ -756,6 +756,12 @@ was bewusst so gebaut ist und was sich später leicht ändern lässt.
 - **Abgleichen legt automatisch die Gruppe „Aufnahmen“ an.** Grund: Wer mehrere Aufnahmen abgleicht, will sie
   danach fast immer gemeinsam bearbeiten.
 
+### v1.4.1 – Equalizer neben den Effekten (auf Wunsch)
+- **Der Equalizer steht im Editor rechts neben den Effektfeldern statt darunter.** Grund: Auf breiten Bildschirmen
+  ist rechts Platz frei, während der Equalizer unten abgeschnitten wurde und erst nach Scrollen ganz sichtbar war.
+  Jetzt sind Effekte und alle 15 Regler gleichzeitig zu sehen. Die Effektfelder brechen im verbleibenden Platz
+  in weitere Reihen um; die Entscheidung aus v0.7.1 (gleich hohe Felder, Regler auf einer Linie) gilt weiter.
+
 ## Verwendete Bibliotheken
 
 - [NAudio](https://github.com/naudio/NAudio): Audio-Ein-/Ausgabe und Dateiformate (MIT-Lizenz)
