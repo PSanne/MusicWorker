@@ -76,16 +76,23 @@ public class ChannelTests
     }
 
     [Fact]
-    public void Stereo_clipboard_cannot_be_pasted_into_mono()
+    public void Stereo_clipboard_is_mixed_down_when_pasted_into_mono()
     {
         var editor = new AudioEditor();
         editor.Load(Stereo());
         editor.SelectAll();
         editor.Copy();
-
         editor.KeepChannel(0);
+        int before = editor.Buffer.FrameCount;
+        editor.Selection = SelectionRange.Caret(before);
 
-        Assert.False(editor.CanPaste);
+        Assert.True(editor.CanPaste);
+        editor.Paste();
+
+        var stereo = Stereo();
+        Assert.Equal(1, editor.Buffer.Channels);
+        Assert.Equal(before * 2, editor.Buffer.FrameCount);
+        Assert.Equal((stereo.GetSample(1, 0) + stereo.GetSample(1, 1)) / 2, editor.Buffer.GetSample(before + 1, 0), 1e-6f);
     }
 
     [Fact]

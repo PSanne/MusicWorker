@@ -1,3 +1,4 @@
+using MusicWorker.Core.Audio;
 using MusicWorker.Core.Editing;
 using MusicWorker.Core.Effects;
 
@@ -49,6 +50,69 @@ public class AudioEditorTests
 
         Assert.Equal(new float[] { 0, 1, 2, 3, 0, 1 }, TestAudio.Frames(editor.Buffer));
         Assert.Equal(new SelectionRange(4, 6), editor.Selection);
+    }
+
+    [Fact]
+    public void Paste_from_another_file_survives_loading_and_adapts_the_format()
+    {
+        var editor = new AudioEditor();
+        editor.Load(new AudioBuffer([0.5f, 0.5f, 0.5f, 0.5f], 1000, 1)); // Mono
+        editor.SelectAll();
+        editor.Cut();
+
+        editor.Load(new AudioBuffer(new float[6], 1000, 2)); // jetzt Stereo, 3 Frames
+        editor.Selection = SelectionRange.Caret(3);
+        Assert.True(editor.CanPaste);
+        Assert.True(editor.ClipboardNeedsConversion);
+        editor.Paste();
+
+        Assert.Equal(2, editor.Buffer.Channels);
+        Assert.Equal(7, editor.Buffer.FrameCount);
+        Assert.Equal(0.5f, editor.Buffer.GetSample(4, 0));
+        Assert.Equal(0.5f, editor.Buffer.GetSample(4, 1));
+    }
+
+    [Fact]
+    public void Paste_resamples_to_the_files_sample_rate()
+    {
+        var editor = new AudioEditor();
+        editor.Load(new AudioBuffer(new float[44100], 44100, 1));
+        editor.SetClipboard(new AudioBuffer(new float[48000], 48000, 1)); // 1 s bei 48 kHz
+        editor.Selection = SelectionRange.Caret(0);
+
+        editor.Paste();
+
+        Assert.InRange(editor.Buffer.FrameCount, 88100, 88300); // 1 s + 1 s bei 44,1 kHz
+    }
+
+    [Fact]
+    public void PasteMix_layers_the_clipboard_over_the_audio_and_can_extend_it()
+    {
+        var editor = EditorWith(4); // 0, 1, 2, 3
+        editor.SetClipboard(new AudioBuffer([10f, 10f, 10f], 1000, 1));
+        editor.Selection = SelectionRange.Caret(2);
+
+        float peak = editor.PasteMix();
+
+        Assert.Equal(new float[] { 0, 1, 12, 13, 10 }, TestAudio.Frames(editor.Buffer));
+        Assert.Equal(new SelectionRange(2, 5), editor.Selection);
+        Assert.Equal(13f, peak);
+
+        editor.Undo();
+        Assert.Equal(new float[] { 0, 1, 2, 3 }, TestAudio.Frames(editor.Buffer));
+    }
+
+    [Fact]
+    public void PasteMix_applies_the_gain()
+    {
+        var editor = EditorWith(2);
+        editor.SetClipboard(new AudioBuffer([2f, 2f], 1000, 1));
+        editor.Selection = SelectionRange.Caret(0);
+
+        editor.PasteMix(-6.0206);
+
+        Assert.Equal(1f, editor.Buffer.GetSample(0, 0), 1e-4f);
+        Assert.Equal(2f, editor.Buffer.GetSample(1, 0), 1e-4f);
     }
 
     [Fact]

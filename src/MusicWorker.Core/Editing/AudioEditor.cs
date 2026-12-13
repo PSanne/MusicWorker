@@ -44,7 +44,11 @@ public sealed class AudioEditor
 
     public bool HasSelection => !_selection.IsEmpty;
 
-    public bool CanPaste => Clipboard is { IsEmpty: false } clip && clip.HasSameFormat(Buffer);
+    /// <summary>Einfügen geht immer, wenn etwas in der Zwischenablage liegt – ein anderes Format wird angepasst.</summary>
+    public bool CanPaste => Clipboard is { IsEmpty: false } && HasAudio;
+
+    /// <summary>True, wenn die Zwischenablage beim Einfügen umgerechnet werden muss (andere Abtastrate oder Kanalzahl).</summary>
+    public bool ClipboardNeedsConversion => Clipboard is { IsEmpty: false } clip && !clip.HasSameFormat(Buffer);
 
     public bool CanUndo => _history.CanUndo;
 
@@ -110,21 +114,100 @@ public sealed class AudioEditor
             SelectionRange.Caret(_selection.Start));
     }
 
+    /// <summary>Legt Audio von außen in die Zwischenablage (z. B. Clips, die im Mischpult kopiert wurden).</summary>
+    public void SetClipboard(AudioBuffer? audio)
+    {
+        Clipboard = audio is { IsEmpty: false } ? audio : null;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>
     /// Fügt die Zwischenablage am Cursor ein. Ist etwas markiert, wird die Markierung ersetzt.
+    /// Hat sie ein anderes Format (Abtastrate, Mono/Stereo), wird sie passend umgerechnet.
     /// Danach ist der eingefügte Bereich markiert.
     /// </summary>
     public void Paste()
     {
         if (!CanPaste)
         {
-            throw new InvalidOperationException("Die Zwischenablage ist leer oder hat ein anderes Audioformat.");
+            throw new InvalidOperationException("Die Zwischenablage ist leer oder es ist kein Audio geladen.");
         }
 
-        var clip = Clipboard!;
+        var clip = ConformToBuffer(Clipboard!);
         Execute(
             new ReplaceRangeCommand("Einfügen", _selection.Start, _selection.Length, clip),
             new SelectionRange(_selection.Start, _selection.Start + clip.FrameCount));
+    }
+
+    /// <summary>
+    /// Einfügen und mischen: legt die Zwischenablage ab dem Cursor (bzw. Anfang der Auswahl) über das vorhandene
+    /// Audio, statt es nach hinten zu schieben – wie eine zusätzliche Spur. Reicht sie über das Ende hinaus, wird
+    /// die Datei entsprechend länger. Liefert den höchsten Pegel danach (über 1 = übersteuert).
+    /// </summary>
+    /// <param name="gainDb">Lautstärke der eingefügten Zwischenablage in dB.</param>
+    public float PasteMix(double gainDb = 0)
+    {
+        if (!CanPaste)
+        {
+            throw new InvalidOperationException("Die Zwischenablage ist leer oder es ist kein Audio geladen.");
+        }
+
+        var clip = ConformToBuffer(Clipboard!);
+        int start = _selection.Start;
+        int channels = Buffer.Channels;
+        int existing = Math.Min(clip.FrameCount, Buffer.FrameCount - start);
+        var mixed = new float[clip.FrameCount * channels];
+        float gain = (float)Decibels.ToGain(gainDb);
+        float peak = 0;
+        var source = Buffer.Samples;
+        var added = clip.Samples;
+        for (int i = 0; i < mixed.Length; i++)
+        {
+            int frame = i / channels;
+            float under = frame < existing ? source[(start * channels) + i] : 0;
+            float value = under + (added[i] * gain);
+            mixed[i] = value;
+            peak = Math.Max(peak, Math.Abs(value));
+        }
+
+        Execute(
+            new ReplaceRangeCommand("Einfügen und mischen", start, existing, new AudioBuffer(mixed, Buffer.SampleRate, channels)),
+            new SelectionRange(start, start + clip.FrameCount));
+        return peak;
+    }
+
+    /// <summary>Rechnet Audio auf Abtastrate und Kanalzahl der geöffneten Datei um.</summary>
+    private AudioBuffer ConformToBuffer(AudioBuffer audio)
+    {
+        if (audio.HasSameFormat(Buffer))
+        {
+            return audio;
+        }
+
+        int channels = Buffer.Channels;
+        var samples = new float[audio.FrameCount * channels];
+        for (int f = 0; f < audio.FrameCount; f++)
+        {
+            if (channels == 1)
+            {
+                float sum = 0;
+                for (int c = 0; c < audio.Channels; c++)
+                {
+                    sum += audio.GetSample(f, c);
+                }
+
+                samples[f] = sum / audio.Channels;
+            }
+            else
+            {
+                for (int c = 0; c < channels; c++)
+                {
+                    samples[(f * channels) + c] = audio.GetSample(f, Math.Min(c, audio.Channels - 1));
+                }
+            }
+        }
+
+        return AudioConversion.Resample(new AudioBuffer(samples, audio.SampleRate, channels), Buffer.SampleRate);
     }
 
     /// <summary>Zuschneiden: behält nur die Auswahl und entfernt alles davor und danach.</summary>

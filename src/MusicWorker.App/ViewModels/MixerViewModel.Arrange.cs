@@ -31,6 +31,24 @@ public sealed partial class MixerViewModel
 
     public bool HasClipboard => _clipboard is { Count: > 0 };
 
+    /// <summary>
+    /// Clips wurden kopiert oder ausgeschnitten – hier als ein zusammengefügtes Audio (so wie es klingt, ohne Fader
+    /// und Effekte). Der Editor legt es in seine Zwischenablage, damit es dort eingefügt werden kann.
+    /// </summary>
+    public event EventHandler<AudioBuffer>? AudioCopied;
+
+    private void PublishCopiedAudio(IReadOnlyList<ClipViewModel> clips)
+    {
+        if (AudioCopied is null || clips.Count == 0)
+        {
+            return;
+        }
+
+        var (audio, _) = MusicWorker.Core.Mixing.ClipTools.Merge(
+            clips.Select(c => new MusicWorker.Core.Mixing.MixClip(c.Audio, c.StartFrame, c.FadeInFrames, c.FadeOutFrames)).ToArray());
+        AudioCopied.Invoke(this, audio);
+    }
+
     partial void OnTrackHeightChanged(double value)
     {
         double height = Math.Clamp(value, TrackViewModel.MinHeight, TrackViewModel.MaxHeight);
@@ -221,6 +239,7 @@ public sealed partial class MixerViewModel
         _clipboard = ToClipboard(clips);
         OnPropertyChanged(nameof(HasClipboard));
         PasteClipsCommand.NotifyCanExecuteChanged();
+        PublishCopiedAudio(clips);
         StatusText = clips.Count == 1 ? "Clip kopiert – Strg+V fügt ihn an der Abspielposition ein." : $"{clips.Count} Clips kopiert – Strg+V fügt sie an der Abspielposition ein.";
     }
 
@@ -236,6 +255,7 @@ public sealed partial class MixerViewModel
         _clipboard = ToClipboard(clips);
         OnPropertyChanged(nameof(HasClipboard));
         PasteClipsCommand.NotifyCanExecuteChanged();
+        PublishCopiedAudio(clips);
         RemoveClips(clips);
         StatusText = $"{clips.Count} Clip(s) ausgeschnitten.";
     }

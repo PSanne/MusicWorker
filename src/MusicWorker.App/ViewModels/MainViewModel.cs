@@ -306,6 +306,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Mixer = new MixerViewModel(dialogs, files, new ProjectService(files)) { Settings = settings };
         Notes = new NoteEditorViewModel(Mixer, dialogs, settings);
         Mixer.OpenClipInEditorRequested += OnOpenClipInEditorRequested;
+        Mixer.AudioCopied += (_, audio) => _editor.SetClipboard(audio); // gemeinsame Zwischenablage
         Mixer.OpenNoteClipRequested += OnOpenNoteClipRequested;
         Mixer.PlaybackStarting += (_, _) => StopPlayback();
         Mixer.PropertyChanged += (_, e) =>
@@ -1256,7 +1257,40 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand(CanExecute = nameof(CanPaste))]
-    private void Paste() => Edit(_editor.Paste);
+    private void Paste()
+    {
+        bool converted = _editor.ClipboardNeedsConversion;
+        Edit(_editor.Paste);
+        StatusText = $"Eingefügt ({FormatFrame(_editor.Selection.Length)})"
+            + (converted ? " – an Abtastrate und Kanäle dieser Datei angepasst." : ".");
+    }
+
+    /// <summary>Strg+Umschalt+V: Zwischenablage über das vorhandene Audio legen (wie eine zusätzliche Spur).</summary>
+    [RelayCommand(CanExecute = nameof(CanPaste))]
+    private void PasteMix()
+    {
+        float peak = 0;
+        Edit(() => peak = _editor.PasteMix());
+        StatusText = peak > 1
+            ? $"Eingefügt und gemischt – Achtung, die Summe übersteuert ({20 * Math.Log10(peak):+0.0} dB). Tipp: die Auswahl leiser machen oder normalisieren."
+            : $"Eingefügt und gemischt ({FormatFrame(_editor.Selection.Length)}) – die Zwischenablage liegt jetzt über dem vorhandenen Audio.";
+    }
+
+    /// <summary>Die Zwischenablage als neue Spur ins Mischpult legen (an die Abspielposition des Mischpults).</summary>
+    [RelayCommand(CanExecute = nameof(CanPasteAsTrack))]
+    private void PasteAsTrack()
+    {
+        if (_editor.Clipboard is not { IsEmpty: false } audio)
+        {
+            return;
+        }
+
+        StopPlayback();
+        Mixer.AddTrack(audio, "Aus Zwischenablage", Mixer.PlayheadFrame);
+        SelectedMainTab = 1;
+    }
+
+    private bool CanPasteAsTrack() => _editor.Clipboard is { IsEmpty: false } && !IsBusy && !Mixer.IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanUseSelection))]
     private void Delete() => Edit(_editor.Delete);
@@ -2817,7 +2851,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             KeepLeftChannelCommand, KeepRightChannelCommand,
             PlayCommand, PauseCommand, StopCommand, TogglePlayPauseCommand,
             SeekCommand, SkipForwardCommand, SkipBackCommand,
-            SelectAllCommand, CutCommand, CopyCommand, PasteCommand, DeleteCommand, TrimCommand,
+            SelectAllCommand, CutCommand, CopyCommand, PasteCommand, PasteMixCommand, PasteAsTrackCommand, DeleteCommand, TrimCommand,
             InsertSilenceCommand, UndoCommand, RedoCommand,
             ChangeGainCommand, NormalizeCommand, ApplyEqualizerCommand, ApplyReverbCommand, ApplyCompressorCommand, ApplyDelayCommand, ApplyFilterCommand, ApplyDistortionCommand,
             ApplyChorusCommand, ApplyFlangerCommand, TempoPitchCommand,

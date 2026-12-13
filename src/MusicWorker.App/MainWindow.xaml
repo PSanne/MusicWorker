@@ -253,6 +253,7 @@
         <KeyBinding Key="X" Modifiers="Ctrl" Command="{Binding CutCommand}" />
         <KeyBinding Key="C" Modifiers="Ctrl" Command="{Binding CopyCommand}" />
         <KeyBinding Key="V" Modifiers="Ctrl" Command="{Binding PasteCommand}" />
+        <KeyBinding Key="V" Modifiers="Ctrl+Shift" Command="{Binding PasteMixCommand}" />
         <KeyBinding Key="A" Modifiers="Ctrl" Command="{Binding SelectAllCommand}" />
         <KeyBinding Key="T" Modifiers="Ctrl" Command="{Binding TrimCommand}" />
         <KeyBinding Key="E" Modifiers="Ctrl+Shift" Command="{Binding ToggleEqualizerCommand}" />
@@ -298,6 +299,8 @@
                 <Separator />
                 <MenuItem Header="Spur aus _Datei …" Command="{Binding Mixer.AddTrackFromFileCommand}" />
                 <MenuItem Header="_Editor-Datei als Spur hinzufügen" Command="{Binding AddEditorAudioAsTrackCommand}" />
+                <MenuItem Header="Editor-_Zwischenablage als Spur hinzufügen" Command="{Binding PasteAsTrackCommand}"
+                          ToolTip="Den im Editor kopierten oder ausgeschnittenen Bereich als eigene Spur an der Abspielposition einfügen" />
                 <MenuItem Header="Mehrere _Aufnahmen abgleichen …" Command="{Binding SyncRecordingsCommand}" />
                 <MenuItem Header="Spuren _synchronisieren" Command="{Binding Mixer.SyncTracksCommand}"
                           ToolTip="Alle Spuren an der Spur des gewählten Clips ausrichten (Versatz und Gangunterschied werden automatisch erkannt)" />
@@ -315,6 +318,10 @@
                 <MenuItem Header="_Ausschneiden" Command="{Binding CutCommand}" InputGestureText="Strg+X" />
                 <MenuItem Header="_Kopieren" Command="{Binding CopyCommand}" InputGestureText="Strg+C" />
                 <MenuItem Header="_Einfügen" Command="{Binding PasteCommand}" InputGestureText="Strg+V" />
+                <MenuItem Header="Einfügen und _mischen (überlagern)" Command="{Binding PasteMixCommand}" InputGestureText="Strg+Umschalt+V"
+                          ToolTip="Legt die Zwischenablage ab dem Cursor über das vorhandene Audio, statt es nach hinten zu schieben – wie eine zusätzliche Spur" />
+                <MenuItem Header="Zwischenablage als neue _Spur ins Mischpult" Command="{Binding PasteAsTrackCommand}"
+                          ToolTip="Legt den kopierten oder ausgeschnittenen Bereich als eigene Spur ins Mischpult (an die Abspielposition dort)" />
                 <MenuItem Header="_Löschen" Command="{Binding DeleteCommand}" InputGestureText="Entf" />
                 <Separator />
                 <MenuItem Header="Auf Auswahl _zuschneiden" Command="{Binding TrimCommand}" InputGestureText="Strg+T" />

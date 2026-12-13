@@ -12,6 +12,7 @@ Musikliebhaber ohne Vorkenntnisse. **Version 1.0** umfasst:
 - **Design (seit 1.1):** *Ansicht → Design* – Hell, Dunkel (dunkles Grau mit heller Schrift) oder wie in Windows eingestellt; wechselt sofort und wird gespeichert
 - **Aufnahmen abgleichen (seit 1.3):** mehrere Aufnahmen desselben Stücks (Handy, Rekorder, Mischpult …) automatisch sample-genau übereinanderlegen – auch wenn die Geräte unterschiedlich schnell liefen
 - **Gruppen-Equalizer (seit 1.4):** mehrere Spuren gemeinsam mit dem 15-Band-Equalizer entzerren – live während der Wiedergabe
+- **Einfügen aus anderen Aufnahmen (seit 1.5):** Ausschnitte über Dateigrenzen hinweg einfügen (Format wird angepasst), *Einfügen und mischen* legt sie wie eine zusätzliche Spur über die Aufnahme, gemeinsame Zwischenablage mit dem Mischpult
 
 ## Aufnahmen abgleichen (Version 1.3)
 
@@ -351,6 +352,7 @@ die Oberfläche nur in `MusicWorker.App`. So können Mehrspur- und Noten-Editor 
 - [x] **v1.2 – .NET 10:** Umstellung auf die aktuelle Langzeit-Version von .NET
 - [x] **v1.3 – Aufnahmen abgleichen:** mehrere Aufnahmen automatisch synchronisieren (Versatz und Drift)
 - [x] **v1.4 – Gruppen-Equalizer:** mehrere Spuren gemeinsam entzerren
+- [x] **v1.5 – Einfügen aus anderen Aufnahmen:** Einfügen über Dateigrenzen, Einfügen und mischen, gemeinsame Zwischenablage mit dem Mischpult
 - [ ] **Danach – Aussehen:** weitere Gestaltung der Oberfläche (übernimmt der Auftraggeber)
 
 Den Sprint-Plan mit Status gibt es auch als Board in Miro (*MusicWorker – Sprint-Plan*).
@@ -761,6 +763,21 @@ was bewusst so gebaut ist und was sich später leicht ändern lässt.
   ist rechts Platz frei, während der Equalizer unten abgeschnitten wurde und erst nach Scrollen ganz sichtbar war.
   Jetzt sind Effekte und alle 15 Regler gleichzeitig zu sehen. Die Effektfelder brechen im verbleibenden Platz
   in weitere Reihen um; die Entscheidung aus v0.7.1 (gleich hohe Felder, Regler auf einer Linie) gilt weiter.
+
+### v1.5 – Einfügen aus anderen Aufnahmen
+- **Einfügen und mischen statt mehrerer Spuren im Editor.** Grund: Der Editor bleibt bewusst „eine Datei“ –
+  übersichtlich und genau. Wer einen Ausschnitt *über* die Aufnahme legen will (Applaus, zweite Stimme), bekommt
+  dafür *Einfügen und mischen* (Strg+Umschalt+V); wer mehrere Spuren getrennt regeln will, schickt den Ausschnitt
+  mit einem Klick als neue Spur ins Mischpult.
+- **Andere Formate werden beim Einfügen angepasst statt abgelehnt.** Grund: Bisher ging Einfügen nur bei gleicher
+  Abtastrate und Kanalzahl – genau beim Zusammensetzen aus verschiedenen Aufnahmen (Handy 48 kHz Mono, Rekorder
+  44,1 kHz Stereo) scheiterte es dann. Stereo wird für Mono-Dateien gemittelt, Mono für Stereo auf beide Kanäle
+  gelegt; die Statuszeile weist auf die Umrechnung hin.
+- **Eine gemeinsame Zwischenablage für Editor und Mischpult.** Grund: Ausgeschnittene Bereiche anderer Spuren sollen
+  dort ankommen, wo man weiterarbeitet. Im Mischpult kopierte Clips landen als zusammengefügtes Audio (so wie sie
+  klingen, ohne Fader und Effekte) auch in der Zwischenablage des Editors.
+- **Beim Mischen wird nicht automatisch leiser gemacht.** Grund: Eine heimliche Pegeländerung würde die vorhandene
+  Aufnahme verfälschen. Wird die Summe zu laut, warnt die Statuszeile mit dem Spitzenpegel.
 
 ## Verwendete Bibliotheken
 
