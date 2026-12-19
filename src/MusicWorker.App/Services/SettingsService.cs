@@ -14,6 +14,9 @@ public sealed class AppSettings
 
     public bool EqualizerPreventClipping { get; set; } = true;
 
+    /// <summary>Knackfreie Schnitte im Editor (kurze Überblendung an Nahtstellen).</summary>
+    public bool SmoothEdits { get; set; } = true;
+
     public bool EqualizerEnabled { get; set; } = true;
 
     /// <summary>Pro-Kanal-EQ: links und rechts getrennt einstellbar.</summary>

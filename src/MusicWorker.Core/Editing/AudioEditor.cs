@@ -97,21 +97,36 @@ public sealed class AudioEditor
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// Knackfreie Schnitte: Beim Löschen, Ausschneiden und Einfügen werden die Nahtstellen ganz kurz (4 ms)
+    /// übergeblendet, damit kein Knacken entsteht. Die Längen bleiben dieselben wie beim harten Schnitt.
+    /// </summary>
+    public bool SmoothEdits { get; set; }
+
     public void Cut()
     {
         RequireSelection();
         Clipboard = Buffer.Slice(_selection.Start, _selection.Length);
-        Execute(
-            new ReplaceRangeCommand("Ausschneiden", _selection.Start, _selection.Length, EmptyLike(Buffer)),
-            SelectionRange.Caret(_selection.Start));
+        RemoveSelection("Ausschneiden");
     }
 
     public void Delete()
     {
         RequireSelection();
-        Execute(
-            new ReplaceRangeCommand("Löschen", _selection.Start, _selection.Length, EmptyLike(Buffer)),
-            SelectionRange.Caret(_selection.Start));
+        RemoveSelection("Löschen");
+    }
+
+    private void RemoveSelection(string description)
+    {
+        int start = _selection.Start;
+        if (SmoothEdits && _selection.Length < Buffer.FrameCount)
+        {
+            var (from, length, replacement) = CutTools.SmoothDelete(Buffer, start, _selection.End);
+            Execute(new ReplaceRangeCommand(description, from, length, replacement), SelectionRange.Caret(start));
+            return;
+        }
+
+        Execute(new ReplaceRangeCommand(description, start, _selection.Length, EmptyLike(Buffer)), SelectionRange.Caret(start));
     }
 
     /// <summary>Legt Audio von außen in die Zwischenablage (z. B. Clips, die im Mischpult kopiert wurden).</summary>
@@ -134,6 +149,11 @@ public sealed class AudioEditor
         }
 
         var clip = ConformToBuffer(Clipboard!);
+        if (SmoothEdits)
+        {
+            clip = CutTools.SmoothInsert(Buffer, _selection.Start, _selection.Length, clip);
+        }
+
         Execute(
             new ReplaceRangeCommand("Einfügen", _selection.Start, _selection.Length, clip),
             new SelectionRange(_selection.Start, _selection.Start + clip.FrameCount));

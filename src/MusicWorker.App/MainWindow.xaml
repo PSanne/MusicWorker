@@ -282,6 +282,8 @@
                 </MenuItem>
                 <MenuItem Header="_Exportieren …" Command="{Binding ExportCommand}" InputGestureText="Strg+E" />
                 <MenuItem Header="_Kanäle als Mono-Dateien exportieren …" Command="{Binding ExportChannelsCommand}" />
+                <MenuItem Header="An _Markern aufteilen (jedes Stück als Datei) …" Command="{Binding SplitAtMarkersCommand}"
+                          ToolTip="Speichert jeden Abschnitt zwischen zwei Markern als eigene Datei – z. B. einen Konzertmitschnitt in einzelne Songs" />
                 <Separator />
                 <MenuItem Header="_Mehrere Aufnahmen abgleichen …" Command="{Binding SyncRecordingsCommand}"
                           ToolTip="Mehrere Aufnahmen desselben Stücks (z. B. Handy, Rekorder, Mischpult) auswählen – MusicWorker legt sie als Spuren ins Mischpult und richtet sie zeitlich genau aufeinander aus." />
@@ -328,6 +330,10 @@
                 <MenuItem Header="Alles a_uswählen" Command="{Binding SelectAllCommand}" InputGestureText="Strg+A" />
                 <Separator />
                 <MenuItem Header="_Stille einfügen …" Command="{Binding InsertSilenceCommand}" />
+                <MenuItem Header="_Pausen kürzen …" Command="{Binding ShortenPausesCommand}"
+                          ToolTip="Lange Stille (z. B. in Podcasts und Proben) automatisch auf eine Wunschlänge kürzen" />
+                <MenuItem Header="Knack_freie Schnitte" IsCheckable="True" IsChecked="{Binding SmoothEdits, Mode=TwoWay}"
+                          ToolTip="Beim Löschen, Ausschneiden und Einfügen die Nahtstellen ganz kurz (4 ms) überblenden – so knackt nichts" />
                 <Separator />
                 <MenuItem Header="_Marker setzen" Command="{Binding AddMarkerKeyCommand}" InputGestureText="M" />
                 <MenuItem Header="Zum _vorherigen Marker" Command="{Binding PreviousMarkerKeyCommand}" InputGestureText="Bild↑" />

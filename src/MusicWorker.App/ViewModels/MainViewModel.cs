@@ -420,6 +420,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         UpdateEqualizerCurve();
 
         _editor.Changed += OnEditorChanged;
+        _editor.SmoothEdits = _settings.Settings.SmoothEdits;
         _editor.SelectionChanged += OnEditorSelectionChanged;
         _playback.PlaybackEnded += OnPlaybackEnded;
     }
@@ -2860,6 +2861,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             AnalyzePitchCommand, CorrectPitchCommand, AutotuneCommand, PitchRampCommand, VoiceEffectCommand, DetectTempoAndKeyCommand,
             DeEsserCommand, NaturalPitchCommand, SeparateVocalsCommand, BalanceInstrumentsCommand,
             SetupPracticeCommand, DetectChordsCommand, SetupBeatGridCommand, SelectBarsCommand,
+            ShortenPausesCommand, SplitAtMarkersCommand,
             MeasureLoudnessCommand, NormalizeLoudnessCommand, DeclickCommand, RepairSpectrumCommand,
             LearnNoiseProfileCommand, RemoveNoiseCommand,
         ];

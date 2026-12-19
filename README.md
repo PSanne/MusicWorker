@@ -15,6 +15,7 @@ Musikliebhaber ohne Vorkenntnisse. **Version 1.0** umfasst:
 - **Einfügen aus anderen Aufnahmen (seit 1.5):** Ausschnitte über Dateigrenzen hinweg einfügen (Format wird angepasst), *Einfügen und mischen* legt sie wie eine zusätzliche Spur über die Aufnahme, gemeinsame Zwischenablage mit dem Mischpult
 - **Instrumente getrennt regeln (seit 1.6):** Schlagzeug, Bass sowie Gitarren & Rest einer fertigen Aufnahme getrennt lauter, leiser oder ganz aus – **ohne KI**; auf Wunsch als drei Spuren ins Mischpult
 - **Üben (seit 1.7):** Übungsmodus mit live verändertem Tempo und Tonhöhe, Schleife über ganze Takte, **Akkorderkennung** über der Wellenform und **Taktraster** mit Einrasten
+- **Schneiden (seit 1.8):** knackfreie Schnitte (Mikro-Überblendung), **Pausen kürzen** und **an Markern aufteilen** (jedes Stück als eigene Datei)
 
 ## Aufnahmen abgleichen (Version 1.3)
 
@@ -178,6 +179,9 @@ ganze Datei), laufen im Hintergrund und lassen sich mit Strg+Z zurücknehmen.
 |---|---|
 | **Öffnen & Abspielen** | WAV, MP3, FLAC, OGG, AIFF, M4A/AAC, WMA sowie die Tonspur von Videos öffnen (Menü, Strg+O oder Drag & Drop) · **zuletzt geöffnete Dateien** · Wellenform mit Zeitleiste · Abspielen, Pause, Stopp · **Positionsgriff zum Ziehen** (springt auch während der Wiedergabe) · 5 Sekunden vor/zurück |
 | **Schneiden & Trimmen** | Bereich mit der Maus markieren · Ausschneiden, Kopieren, Einfügen, Löschen · Auf Auswahl zuschneiden · **Stille einfügen** · **Rückgängig/Wiederholen** (50 Schritte) |
+| **Knackfreie Schnitte** | *Bearbeiten → Knackfreie Schnitte* (standardmäßig an): Beim Löschen, Ausschneiden und Einfügen werden die Nahtstellen 4 ms lang übergeblendet – kein Knacken mehr, die Länge bleibt exakt gleich · ausschaltbar für sample-genaue harte Schnitte · Einstellung wird gespeichert |
+| **Pausen kürzen** | *Bearbeiten → Pausen kürzen …*: findet Stille (Schwelle in dB, Mindestlänge) und kürzt jede Pause auf eine Wunschlänge – Anfang und Ende der Pause bleiben stehen · Auswahl oder ganze Datei · meldet, wie viele Sekunden gespart wurden |
+| **An Markern aufteilen** | *Datei → An Markern aufteilen …*: jeder Abschnitt zwischen zwei Markern wird eine eigene Datei („Konzert 01 – Intro.mp3“, „Konzert 02 – Song 2.mp3“ …) – im gewählten Format, auf Wunsch mit Live-Effekten |
 | **Live-Equalizer** | **15 Bänder** von 25 Hz bis 16 kHz (2/3-Oktave, ±12 dB) · Vorverstärkung · 13 Voreinstellungen (Bass-Boost, Rock, Stimme, Loudness …) · **wirkt sofort beim Abspielen** · **Pro-Kanal-EQ:** links und rechts getrennt einstellbar · Ein/Aus für Vorher-/Nachher-Vergleich · „In Audio übernehmen“ · beim Export einrechenbar · Schutz vor Übersteuerung · Einstellung wird gespeichert |
 | **Live-Hall** | Freeverb-Hall mit **Drehreglern**: Stärke **pro Kanal** (links/rechts), Raumgröße, Dämpfung · wirkt sofort beim Abspielen · „In Audio übernehmen“ (bei der ganzen Datei mit Ausklingen am Ende) · beim Export einrechenbar |
 | **Live-Kompressor** | Schwelle, Verhältnis, Attack, Release, Aufholverstärkung (Drehregler) · Stärke pro Kanal (Parallel-Kompression) · L/R gekoppelt oder getrennt · Anzeige der Pegelreduktion |
@@ -361,6 +365,7 @@ die Oberfläche nur in `MusicWorker.App`. So können Mehrspur- und Noten-Editor 
 - [x] **v1.5 – Einfügen aus anderen Aufnahmen:** Einfügen über Dateigrenzen, Einfügen und mischen, gemeinsame Zwischenablage mit dem Mischpult
 - [x] **v1.6 – Instrumente getrennt regeln:** Schlagzeug, Bass sowie Gitarren & Rest ohne KI trennen und regeln, Schnellwahl (z. B. „Ohne Schlagzeug“), drei Spuren im Mischpult
 - [x] **v1.7 – Üben:** Übungsmodus (Tempo 25 – 200 %, Tonhöhe ±12 Halbtöne live), Akkorde erkennen, Taktraster mit Einrasten und „Takte markieren“
+- [x] **v1.8 – Schneiden:** knackfreie Schnitte, Pausen kürzen, an Markern aufteilen
 - [ ] **Danach – Aussehen:** weitere Gestaltung der Oberfläche (übernimmt der Auftraggeber)
 
 Den Sprint-Plan mit Status gibt es auch als Board in Miro (*MusicWorker – Sprint-Plan*).
@@ -818,6 +823,19 @@ was bewusst so gebaut ist und was sich später leicht ändern lässt.
   lieber neu erkennen als falsche Akkorde anzeigen. Das Taktraster bleibt (das Tempo ändert sich nicht).
 - **Taktraster aus der Tempo-Erkennung, von Hand korrigierbar.** Grund: Die Erkennung trifft das Tempo meist, die
   „1“ aber nicht immer – deshalb lassen sich Verschiebung und Taktanfang einstellen.
+
+### v1.8 – Schneiden
+- **Überblendung statt Nulldurchgang-Suche.** Grund: Das Einrasten auf Nulldurchgänge verschiebt die Auswahl
+  unbemerkt und hilft bei Stereo nicht (links und rechts kreuzen die Null an verschiedenen Stellen). Eine 4-ms-
+  Überblendung zwischen „davor“ und „danach“ entfernt das Knacken zuverlässig und ist nicht hörbar.
+- **Gleiche Länge wie beim harten Schnitt.** Grund: Wer sample-genau schneidet (z. B. im Takt), soll exakt die
+  erwartete Länge bekommen. Die Überblendung nutzt deshalb Audio, das ohnehin um die Naht herum liegt.
+- **Knackfreie Schnitte standardmäßig an, aber abschaltbar.** Grund: Für fast alle Fälle besser; wer bewusst
+  harte Schnitte braucht (Sounddesign, Tests), schaltet sie im Menü *Bearbeiten* aus.
+- **Pausen kürzen statt löschen.** Grund: Ganz entfernte Pausen klingen gehetzt. Anfang und Ende jeder Pause bleiben
+  stehen (Atem, Ausklang), nur die Mitte fällt weg.
+- **Aufteilen an Markern, Dateiname aus dem Markernamen.** Grund: Marker gibt es schon (Taste M, umbenennen per
+  Doppelklick); so wird aus einem Konzertmitschnitt mit einem Klick eine nummerierte Stückliste.
 
 ## Verwendete Bibliotheken
 
