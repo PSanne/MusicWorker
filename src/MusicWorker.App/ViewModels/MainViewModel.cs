@@ -1171,7 +1171,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         try
         {
-            _playback.Play(Buffer, start, end, IsLooping, AttachLiveEqualizer, loopStart);
+            _playback.Play(Buffer, start, end, IsLooping, AttachLiveEqualizer, loopStart, PlaybackTempo, PracticeSemitones);
         }
         catch (Exception ex)
         {
@@ -2785,6 +2785,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void OnEditorChanged(object? sender, EventArgs e)
     {
+        RefreshPracticeAnalysis();
         OnPropertyChanged(nameof(Buffer));
         OnPropertyChanged(nameof(HasAudio));
         OnPropertyChanged(nameof(IsModified));
@@ -2858,6 +2859,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             FadeInCommand, FadeOutCommand, ReverseCommand, MuteCommand,
             AnalyzePitchCommand, CorrectPitchCommand, AutotuneCommand, PitchRampCommand, VoiceEffectCommand, DetectTempoAndKeyCommand,
             DeEsserCommand, NaturalPitchCommand, SeparateVocalsCommand, BalanceInstrumentsCommand,
+            SetupPracticeCommand, DetectChordsCommand, SetupBeatGridCommand, SelectBarsCommand,
             MeasureLoudnessCommand, NormalizeLoudnessCommand, DeclickCommand, RepairSpectrumCommand,
             LearnNoiseProfileCommand, RemoveNoiseCommand,
         ];

@@ -14,6 +14,7 @@ Musikliebhaber ohne Vorkenntnisse. **Version 1.0** umfasst:
 - **Gruppen-Equalizer (seit 1.4):** mehrere Spuren gemeinsam mit dem 15-Band-Equalizer entzerren – live während der Wiedergabe
 - **Einfügen aus anderen Aufnahmen (seit 1.5):** Ausschnitte über Dateigrenzen hinweg einfügen (Format wird angepasst), *Einfügen und mischen* legt sie wie eine zusätzliche Spur über die Aufnahme, gemeinsame Zwischenablage mit dem Mischpult
 - **Instrumente getrennt regeln (seit 1.6):** Schlagzeug, Bass sowie Gitarren & Rest einer fertigen Aufnahme getrennt lauter, leiser oder ganz aus – **ohne KI**; auf Wunsch als drei Spuren ins Mischpult
+- **Üben (seit 1.7):** Übungsmodus mit live verändertem Tempo und Tonhöhe, Schleife über ganze Takte, **Akkorderkennung** über der Wellenform und **Taktraster** mit Einrasten
 
 ## Aufnahmen abgleichen (Version 1.3)
 
@@ -180,6 +181,9 @@ ganze Datei), laufen im Hintergrund und lassen sich mit Strg+Z zurücknehmen.
 | **Live-Equalizer** | **15 Bänder** von 25 Hz bis 16 kHz (2/3-Oktave, ±12 dB) · Vorverstärkung · 13 Voreinstellungen (Bass-Boost, Rock, Stimme, Loudness …) · **wirkt sofort beim Abspielen** · **Pro-Kanal-EQ:** links und rechts getrennt einstellbar · Ein/Aus für Vorher-/Nachher-Vergleich · „In Audio übernehmen“ · beim Export einrechenbar · Schutz vor Übersteuerung · Einstellung wird gespeichert |
 | **Live-Hall** | Freeverb-Hall mit **Drehreglern**: Stärke **pro Kanal** (links/rechts), Raumgröße, Dämpfung · wirkt sofort beim Abspielen · „In Audio übernehmen“ (bei der ganzen Datei mit Ausklingen am Ende) · beim Export einrechenbar |
 | **Live-Kompressor** | Schwelle, Verhältnis, Attack, Release, Aufholverstärkung (Drehregler) · Stärke pro Kanal (Parallel-Kompression) · L/R gekoppelt oder getrennt · Anzeige der Pegelreduktion |
+| **Übungsmodus** | In der Werkzeugleiste *Üben:* **Tempo** in 5-%-Schritten (25 – 200 %, die Tonhöhe bleibt) und **Ton** in Halbtönen (±12, das Tempo bleibt) – **live beim Abspielen**, die Datei bleibt unverändert · zusammen mit der **Schleife** (Strg+L) wird eine markierte Stelle endlos wiederholt · *Wiedergabe → Übungsmodus …* stellt alles in einem Dialog ein |
+| **Akkorde erkennen** | *Tonhöhe & Spektrum → Akkorde erkennen*: Dur- und Moll-Akkorde (z. B. „Am | F | C | G“) erscheinen in einem Streifen über der Wellenform, die Folge steht in der Statuszeile · an Schlägen ausgerichtet, wenn ein Tempo erkannt wird · *Akkorde als Marker setzen* · ohne KI |
+| **Taktraster** | *Tonhöhe & Spektrum → Taktraster anzeigen*: Takt- und Schlaglinien mit Taktnummern (Tempo automatisch erkannt) · **Am Raster einrasten** (Alt = frei markieren) · *Taktraster einstellen …* (BPM, Taktart, Verschiebung, Lage der „1“) · **Takte markieren:** 1, 2, 4 oder 8 Takte ab Cursor – ideal mit Schleife und Übungsmodus |
 | **Instrumente getrennt regeln** | Menü *Effekte → Instrumente getrennt regeln …*: **Schlagzeug**, **Bass** sowie **Gitarren & Rest** (dazu zählen auch Gesang und Keyboards) getrennt von -40 dB (aus) bis +12 dB · **Schnellwahl:** ohne Schlagzeug, ohne Bass, ohne Gitarren & Rest, nur Schlagzeug, nur Bass – ideal zum Mitspielen · einstellbare Bass-Grenze · **ohne KI** und ohne Download · auf Wunsch **als drei Spuren in einer Gruppe ins Mischpult**, um beim Abspielen mit den Fadern zu regeln · Grenze: keine perfekte Trennung, ausgeschaltete Anteile können leise durchklingen |
 | **Filter** | Hochpass und Tiefpass (24 dB/Oktave) – z. B. gegen Brummen oder Rauschen |
 | **Verzerrung** | Overdrive (warm), Fuzz (hart), Bitcrusher (Lo-Fi) · Drive, Ton, Stärke pro Kanal |
@@ -356,6 +360,7 @@ die Oberfläche nur in `MusicWorker.App`. So können Mehrspur- und Noten-Editor 
 - [x] **v1.4 – Gruppen-Equalizer:** mehrere Spuren gemeinsam entzerren
 - [x] **v1.5 – Einfügen aus anderen Aufnahmen:** Einfügen über Dateigrenzen, Einfügen und mischen, gemeinsame Zwischenablage mit dem Mischpult
 - [x] **v1.6 – Instrumente getrennt regeln:** Schlagzeug, Bass sowie Gitarren & Rest ohne KI trennen und regeln, Schnellwahl (z. B. „Ohne Schlagzeug“), drei Spuren im Mischpult
+- [x] **v1.7 – Üben:** Übungsmodus (Tempo 25 – 200 %, Tonhöhe ±12 Halbtöne live), Akkorde erkennen, Taktraster mit Einrasten und „Takte markieren“
 - [ ] **Danach – Aussehen:** weitere Gestaltung der Oberfläche (übernimmt der Auftraggeber)
 
 Den Sprint-Plan mit Status gibt es auch als Board in Miro (*MusicWorker – Sprint-Plan*).
@@ -798,6 +803,21 @@ was bewusst so gebaut ist und was sich später leicht ändern lässt.
   Stereobild wackeln.
 - **Zwei Wege: direkt anwenden oder drei Spuren ins Mischpult.** Grund: Die Trennung dauert etwa 7 – 8 Sekunden pro
   Minute Musik. Fürs Ausprobieren ist das Mischpult besser – einmal trennen, dann mit den Fadern live regeln.
+
+### v1.7 – Üben
+- **Übungsmodus live statt als Effekt.** Grund: Beim Üben will man Tempo und Tonart ausprobieren, ohne jedes Mal
+  zu rechnen oder die Datei zu verändern. Die Zeitdehnung (WSOLA, wie bei *Tempo & Tonhöhe*) läuft deshalb
+  Stück für Stück direkt in der Wiedergabe; Tonhöhe = zusätzlich gestreckt und neu abgetastet. Ein Wechsel startet
+  die Wiedergabe an derselben Stelle neu – so bleibt die Positionsanzeige exakt.
+- **Tempo-Schritte von 5 %, Ton in Halbtönen.** Grund: Typische Übungsschritte (75 %, 80 %, 90 % …); feinere Werte
+  sind im Dialog einstellbar. Halbtöne passen zu umgestimmten Instrumenten (z. B. -1 für „Eb-Stimmung“).
+- **Akkorde ohne KI: Chroma + Dreiklang-Schablonen + Viterbi-Glättung.** Grund: Funktioniert offline und schnell;
+  die Glättung verhindert flackernde Wechsel. Erkannt werden nur Dur und Moll – Septakkorde und Spezialakkorde
+  würden die Fehlerquote deutlich erhöhen. Die Namen folgen deutschen Liederbüchern (B = Bb, H = B).
+- **Akkorde verschwinden nach einer Bearbeitung.** Grund: Nach einem Schnitt stimmen die Positionen nicht mehr –
+  lieber neu erkennen als falsche Akkorde anzeigen. Das Taktraster bleibt (das Tempo ändert sich nicht).
+- **Taktraster aus der Tempo-Erkennung, von Hand korrigierbar.** Grund: Die Erkennung trifft das Tempo meist, die
+  „1“ aber nicht immer – deshalb lassen sich Verschiebung und Taktanfang einstellen.
 
 ## Verwendete Bibliotheken
 

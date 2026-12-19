@@ -1,4 +1,5 @@
 using MusicWorker.Core.Audio;
+using MusicWorker.Core.Dsp;
 using NAudio.Wave;
 
 namespace MusicWorker.App.Audio;
@@ -8,7 +9,7 @@ namespace MusicWorker.App.Audio;
 /// Da der Puffer unveränderlich ist, kann die Wiedergabe gefahrlos in einem anderen Thread lesen.
 /// Mit <see cref="Seek"/> lässt sich während der Wiedergabe an eine andere Stelle springen.
 /// </summary>
-internal sealed class AudioBufferSampleProvider : ISampleProvider
+internal sealed class AudioBufferSampleProvider : ISeekableSampleProvider
 {
     private readonly AudioBuffer _buffer;
     private bool _loop;
@@ -99,4 +100,36 @@ internal sealed class AudioBufferSampleProvider : ISampleProvider
         Interlocked.CompareExchange(ref _positionFrame, position, original);
         return written;
     }
+}
+
+/// <summary>Abspielquelle mit Sprung und Schleife (normal oder im Übungsmodus).</summary>
+internal interface ISeekableSampleProvider : ISampleProvider
+{
+    int EndFrame { get; }
+
+    int LoopStartFrame { get; }
+
+    bool Loop { get; set; }
+
+    void Seek(int frame);
+}
+
+/// <summary>Übungsmodus: spielt live langsamer/schneller und höher/tiefer (siehe <see cref="PracticeReader"/>).</summary>
+internal sealed class PracticeSampleProvider(PracticeReader reader, AudioBuffer buffer) : ISeekableSampleProvider
+{
+    public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(buffer.SampleRate, buffer.Channels);
+
+    public int EndFrame => reader.EndFrame;
+
+    public int LoopStartFrame => reader.LoopStartFrame;
+
+    public bool Loop
+    {
+        get => reader.Loop;
+        set => reader.Loop = value;
+    }
+
+    public void Seek(int frame) => reader.Seek(frame);
+
+    public int Read(float[] buffer, int offset, int count) => reader.Read(buffer.AsSpan(offset, count));
 }

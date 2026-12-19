@@ -347,6 +347,9 @@
                 <MenuItem Header="5 Sekunden _vor" Command="{Binding TransportSkipForwardCommand}" InputGestureText="Strg+→" />
                 <MenuItem Header="5 Sekunden _zurück" Command="{Binding TransportSkipBackCommand}" InputGestureText="Strg+←" />
                 <MenuItem Header="Sch_leife (Loop)" IsCheckable="True" IsChecked="{Binding IsLooping, Mode=TwoWay}" InputGestureText="Strg+L" />
+                <MenuItem Header="Ü_bungsmodus (Tempo &amp; Tonhöhe live) …" Command="{Binding SetupPracticeCommand}"
+                          ToolTip="Zum Üben langsamer oder schneller und in einer anderen Tonart abspielen – die Datei bleibt unverändert" />
+                <MenuItem Header="Übungsmodus _zurücksetzen" Command="{Binding ResetPracticeCommand}" />
                 <Separator />
                 <MenuItem Header="_Aufnahme starten/beenden (Mischpult)" Command="{Binding RecordKeyCommand}" InputGestureText="Strg+R" />
                 <MenuItem Header="_Metronom" IsCheckable="True" IsChecked="{Binding Mixer.IsMetronomeEnabled, Mode=TwoWay}" />
@@ -391,6 +394,22 @@
                 <MenuItem Header="Tonhöhe _erkennen" Command="{Binding AnalyzePitchCommand}" />
                 <MenuItem Header="Tempo und Ton_art erkennen …" Command="{Binding DetectTempoAndKeyCommand}"
                           ToolTip="Erkennt BPM und Tonart (z. B. a-Moll) der Auswahl oder der ganzen Datei – die Tonart lässt sich für Autotune übernehmen" />
+                <MenuItem Header="Ak_korde erkennen" Command="{Binding DetectChordsCommand}"
+                          ToolTip="Zeigt über der Wellenform, welcher Akkord gerade klingt (Dur und Moll) – ohne KI" />
+                <MenuItem Header="Akkorde als _Marker setzen" Command="{Binding ChordsToMarkersCommand}" />
+                <MenuItem Header="Akkorde ausblenden" Command="{Binding HideChordsCommand}" />
+                <Separator />
+                <MenuItem Header="_Taktraster anzeigen" IsCheckable="True" IsChecked="{Binding IsBeatGridVisible, Mode=TwoWay}"
+                          ToolTip="Takt- und Schlaglinien über der Wellenform (Tempo wird automatisch erkannt)" />
+                <MenuItem Header="Am Raster _einrasten" IsCheckable="True" IsChecked="{Binding SnapToBeats, Mode=TwoWay}"
+                          ToolTip="Beim Markieren springen die Ränder auf die Schläge (Alt gedrückt halten = frei markieren)" />
+                <MenuItem Header="Taktraster ein_stellen …" Command="{Binding SetupBeatGridCommand}" />
+                <MenuItem Header="Takte _markieren">
+                    <MenuItem Header="1 Takt ab Cursor" Command="{Binding SelectBarsCommand}" CommandParameter="1" />
+                    <MenuItem Header="2 Takte ab Cursor" Command="{Binding SelectBarsCommand}" CommandParameter="2" />
+                    <MenuItem Header="4 Takte ab Cursor" Command="{Binding SelectBarsCommand}" CommandParameter="4" />
+                    <MenuItem Header="8 Takte ab Cursor" Command="{Binding SelectBarsCommand}" CommandParameter="8" />
+                </MenuItem>
                 <MenuItem Header="Tonhöhe _korrigieren …" Command="{Binding CorrectPitchCommand}" />
                 <MenuItem Header="_Autotune …" Command="{Binding AutotuneCommand}" />
                 <MenuItem Header="Tonhöhen-_Verlauf …" Command="{Binding PitchRampCommand}" />
@@ -476,6 +495,21 @@
                               ToolTip="Schleife (Strg+L): die Auswahl – ohne Auswahl die ganze Datei – endlos wiederholen">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE8EE;" />
                 </ToggleButton>
+                <Separator />
+                <TextBlock Margin="4,0,2,0" VerticalAlignment="Center" Text="Üben:"
+                           ToolTip="Übungsmodus: live langsamer/schneller und höher/tiefer abspielen – die Datei bleibt unverändert" />
+                <Button Command="{Binding PracticeSlowerCommand}" Content="−" Padding="6,0" ToolTip="Langsamer (5 %)" />
+                <TextBlock MinWidth="40" Margin="2,0" VerticalAlignment="Center" TextAlignment="Center" Text="{Binding PracticeTempoText}"
+                           ToolTip="Wiedergabe-Tempo (100 % = Original, die Tonhöhe bleibt gleich)" />
+                <Button Command="{Binding PracticeFasterCommand}" Content="+" Padding="6,0" ToolTip="Schneller (5 %)" />
+                <TextBlock Margin="8,0,2,0" VerticalAlignment="Center" Text="Ton" />
+                <Button Command="{Binding PracticeLowerCommand}" Content="−" Padding="6,0" ToolTip="Einen Halbton tiefer" />
+                <TextBlock MinWidth="26" Margin="2,0" VerticalAlignment="Center" TextAlignment="Center" Text="{Binding PracticeSemitonesText}"
+                           ToolTip="Tonhöhe in Halbtönen (±0 = Original, das Tempo bleibt gleich)" />
+                <Button Command="{Binding PracticeHigherCommand}" Content="+" Padding="6,0" ToolTip="Einen Halbton höher" />
+                <Button Command="{Binding ResetPracticeCommand}" Margin="4,0,0,0" Padding="4,0" ToolTip="Übungsmodus zurücksetzen (100 %, ±0)">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE777;" />
+                </Button>
             </ToolBar>
             <ToolBar Visibility="{Binding IsEditorTab, Converter={StaticResource BoolToVisibility}}" IsEnabled="{Binding IsStereo}" ToolTipService.ShowOnDisabled="True"
                      ToolTip="Kanal-Werkzeuge (nur für Stereo-Dateien)">
@@ -1491,6 +1525,9 @@
                                                    MutedChannels="{Binding MutedChannels}"
                                                    FollowPlayhead="{Binding IsPlaying}"
                                                    Markers="{Binding Markers}"
+                                                   BeatGrid="{Binding VisibleBeatGrid}"
+                                                   SnapToGrid="{Binding SnapToBeats}"
+                                                   Chords="{Binding Chords}"
                                                    MarkerCommand="{Binding EditorMarkerCommand}" />
                             <Border Grid.Row="1" BorderBrush="#3A3E48" BorderThickness="0,1,0,0"
                                     Visibility="{Binding IsSpectrogramVisible, Converter={StaticResource BoolToVisibility}}">

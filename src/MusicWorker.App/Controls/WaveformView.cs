@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using MusicWorker.App.Helpers;
 using MusicWorker.App.ViewModels;
+using MusicWorker.Core.Analysis;
 using MusicWorker.Core.Audio;
 using MusicWorker.Core.Editing;
 using MusicWorker.Core.Visualization;
@@ -52,6 +53,17 @@ public sealed class WaveformView : FrameworkElement
     public static readonly DependencyProperty MarkerCommandProperty = DependencyProperty.Register(
         nameof(MarkerCommand), typeof(ICommand), typeof(WaveformView), new PropertyMetadata(null));
 
+    public static readonly DependencyProperty BeatGridProperty = DependencyProperty.Register(
+        nameof(BeatGrid), typeof(BeatGrid), typeof(WaveformView),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty SnapToGridProperty = DependencyProperty.Register(
+        nameof(SnapToGrid), typeof(bool), typeof(WaveformView), new PropertyMetadata(false));
+
+    public static readonly DependencyProperty ChordsProperty = DependencyProperty.Register(
+        nameof(Chords), typeof(IReadOnlyList<ChordSegment>), typeof(WaveformView),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
     private const double RulerHeight = 22;
     private const double MaxPixelsPerFrame = 8;
 
@@ -75,6 +87,13 @@ public sealed class WaveformView : FrameworkElement
     private static readonly Brush PlayheadBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0x52, 0x52)));
     private static readonly Pen PlayheadPen = Frozen(new Pen(PlayheadBrush, 1.5));
     private static readonly Pen PlayheadHandleEdgePen = Frozen(new Pen(Frozen(new SolidColorBrush(Color.FromRgb(0x8E, 0x1B, 0x1B))), 1));
+    private static readonly Pen BeatPen = Frozen(new Pen(Frozen(new SolidColorBrush(Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF))), 1));
+    private static readonly Pen BarPen = Frozen(new Pen(Frozen(new SolidColorBrush(Color.FromArgb(0x80, 0xFF, 0xD5, 0x4F))), 1));
+    private static readonly Brush BarTextBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0xD5, 0x4F)));
+    private static readonly Brush ChordStripBrush = Frozen(new SolidColorBrush(Color.FromArgb(0xC8, 0x12, 0x14, 0x18)));
+    private static readonly Brush ChordTextBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xA5, 0xD6, 0xA7)));
+    private static readonly Pen ChordEdgePen = Frozen(new Pen(Frozen(new SolidColorBrush(Color.FromArgb(0x90, 0xA5, 0xD6, 0xA7))), 1));
+    private const double ChordStripHeight = 18;
     private static readonly Brush SeekTimeBackground = Frozen(new SolidColorBrush(Color.FromArgb(0xE0, 0x12, 0x14, 0x18)));
 
     /// <summary>Beim Ziehen des Positionsgriffs höchstens so oft wirklich springen (flüssig, ohne Stottern).</summary>
@@ -123,6 +142,39 @@ public sealed class WaveformView : FrameworkElement
     {
         get => (int)GetValue(PlayheadFrameProperty);
         set => SetValue(PlayheadFrameProperty, value);
+    }
+
+    /// <summary>Taktraster (null = keins). Zeichnet Schlag- und Taktlinien mit Taktnummern.</summary>
+    public BeatGrid? BeatGrid
+    {
+        get => (BeatGrid?)GetValue(BeatGridProperty);
+        set => SetValue(BeatGridProperty, value);
+    }
+
+    /// <summary>Beim Markieren auf Schläge einrasten (mit gedrückter Alt-Taste nicht).</summary>
+    public bool SnapToGrid
+    {
+        get => (bool)GetValue(SnapToGridProperty);
+        set => SetValue(SnapToGridProperty, value);
+    }
+
+    /// <summary>Erkannte Akkorde (null = keine). Werden in einem Streifen unter der Zeitleiste angezeigt.</summary>
+    public IReadOnlyList<ChordSegment>? Chords
+    {
+        get => (IReadOnlyList<ChordSegment>?)GetValue(ChordsProperty);
+        set => SetValue(ChordsProperty, value);
+    }
+
+    private int SnapFrame(int frame)
+    {
+        var grid = BeatGrid;
+        var buffer = Buffer;
+        if (!SnapToGrid || grid is null || buffer is null || (Keyboard.Modifiers & ModifierKeys.Alt) != 0)
+        {
+            return frame;
+        }
+
+        return grid.Snap(frame, buffer.FrameCount);
     }
 
     /// <summary>Kanäle, auf die Effekte wirken (null = alle). Die Auswahl wird nur dort markiert.</summary>
@@ -333,8 +385,82 @@ public sealed class WaveformView : FrameworkElement
             }
         }
 
+        DrawBeatGrid(dc, size, pixelsPerDip);
+        DrawChords(dc, size, pixelsPerDip);
         _markers.Draw(dc, Markers, f => FrameToX(f), RulerHeight, size.Height, size.Width, pixelsPerDip);
         DrawPlayhead(dc, size);
+    }
+
+    private void DrawBeatGrid(DrawingContext dc, Size size, double pixelsPerDip)
+    {
+        var grid = BeatGrid;
+        if (grid is null)
+        {
+            return;
+        }
+
+        double pixelsPerBeat = grid.BeatFrames / _viewLength * size.Width;
+        bool drawBeats = pixelsPerBeat >= 6;
+        bool drawBars = pixelsPerBeat * grid.BeatsPerBar >= 6;
+        if (!drawBars)
+        {
+            return;
+        }
+
+        double top = RulerHeight + (Chords is { Count: > 0 } ? ChordStripHeight : 0);
+        double lastLabel = double.NegativeInfinity;
+        foreach (var (beat, frame) in grid.BeatsBetween(_viewStart, _viewStart + _viewLength))
+        {
+            double x = Math.Round(FrameToX(frame)) + 0.5;
+            bool downbeat = grid.IsDownbeat(beat);
+            if (downbeat)
+            {
+                dc.DrawLine(BarPen, new Point(x, top), new Point(x, size.Height));
+                if (x - lastLabel >= 28)
+                {
+                    var label = new FormattedText(grid.BarOfBeat(beat).ToString(CultureInfo.CurrentCulture), CultureInfo.CurrentCulture,
+                        FlowDirection.LeftToRight, LabelTypeface, 10, BarTextBrush, pixelsPerDip);
+                    dc.DrawText(label, new Point(x + 2, top + 1));
+                    lastLabel = x;
+                }
+            }
+            else if (drawBeats)
+            {
+                dc.DrawLine(BeatPen, new Point(x, top), new Point(x, size.Height));
+            }
+        }
+    }
+
+    private void DrawChords(DrawingContext dc, Size size, double pixelsPerDip)
+    {
+        var chords = Chords;
+        if (chords is not { Count: > 0 })
+        {
+            return;
+        }
+
+        dc.DrawRectangle(ChordStripBrush, null, new Rect(0, RulerHeight, size.Width, ChordStripHeight));
+        double viewEnd = _viewStart + _viewLength;
+        double lastTextEnd = double.NegativeInfinity;
+        foreach (var chord in chords)
+        {
+            if (chord.EndFrame < _viewStart || chord.StartFrame > viewEnd || !chord.IsChord)
+            {
+                continue;
+            }
+
+            double left = FrameToX(chord.StartFrame);
+            double right = FrameToX(chord.EndFrame);
+            double x = Math.Max(0, left);
+            dc.DrawLine(ChordEdgePen, new Point(Math.Round(left) + 0.5, RulerHeight + 2), new Point(Math.Round(left) + 0.5, RulerHeight + ChordStripHeight - 2));
+            var text = new FormattedText(chord.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                new Typeface(LabelTypeface.FontFamily, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 12, ChordTextBrush, pixelsPerDip);
+            if (x + 3 >= lastTextEnd && right - x >= Math.Min(text.Width + 4, 14))
+            {
+                dc.DrawText(text, new Point(x + 3, RulerHeight + 1));
+                lastTextEnd = x + 3 + text.Width + 4;
+            }
+        }
     }
 
     private static Rect LaneRect(int channel, int channels, Size size)
@@ -579,9 +705,10 @@ public sealed class WaveformView : FrameworkElement
         }
         else
         {
-            _anchorFrame = frame;
+            _anchorFrame = SnapFrame(frame);
         }
 
+        frame = SnapFrame(frame);
         SetCurrentValue(SelectionProperty, new SelectionRange(_anchorFrame, frame));
         _isSelecting = CaptureMouse();
         e.Handled = true;
@@ -637,7 +764,7 @@ public sealed class WaveformView : FrameworkElement
             ScrollBy(0.02);
         }
 
-        int frame = XToFrame(Math.Clamp(x, 0, ActualWidth));
+        int frame = SnapFrame(XToFrame(Math.Clamp(x, 0, ActualWidth)));
         SetCurrentValue(SelectionProperty, new SelectionRange(_anchorFrame, frame));
     }
 

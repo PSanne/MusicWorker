@@ -1,4 +1,5 @@
 using MusicWorker.Core.Audio;
+using MusicWorker.Core.Dsp;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
@@ -12,7 +13,8 @@ public sealed class PlaybackService : IDisposable
     private CountingSampleProvider? _counter; // nur für ASIO (kennt keine Positionsabfrage)
     private int _streamRate = 44100;
     private float[] _asioInput = [];
-    private AudioBufferSampleProvider? _provider;
+    private ISeekableSampleProvider? _provider;
+    private double _speed = 1; // Puffer-Frames je Ausgabe-Frame (Übungsmodus)
     private int _startFrame;
     private int _endFrame;
     private int _loopStartFrame;
@@ -79,7 +81,7 @@ public sealed class PlaybackService : IDisposable
                 return _startFrame;
             }
 
-            long played = OutputFrames() - _playedAtSeek;
+            long played = (long)((OutputFrames() - _playedAtSeek) * _speed);
             long firstPass = _endFrame - _seekFrame;          // vom Start/Sprung bis zum Ende
             long cycle = _endFrame - _loopStartFrame;         // danach: Schleife ab dem Rücksprungpunkt
             if (_loop && cycle > 0 && played >= firstPass)
@@ -102,11 +104,17 @@ public sealed class PlaybackService : IDisposable
         int endFrame,
         bool loop = false,
         Func<ISampleProvider, ISampleProvider>? effects = null,
-        int? loopStartFrame = null)
+        int? loopStartFrame = null,
+        double tempo = 1,
+        double semitones = 0)
     {
         Stop();
 
-        var bufferProvider = new AudioBufferSampleProvider(buffer, startFrame, endFrame, loop, loopStartFrame);
+        bool practice = Math.Abs(tempo - 1) > 1e-6 || Math.Abs(semitones) > 1e-6;
+        ISeekableSampleProvider bufferProvider = practice
+            ? new PracticeSampleProvider(new PracticeReader(buffer, startFrame, endFrame, tempo, semitones, loop, loopStartFrame), buffer)
+            : new AudioBufferSampleProvider(buffer, startFrame, endFrame, loop, loopStartFrame);
+        _speed = practice ? Math.Clamp(tempo, 0.25, 2) : 1;
         ISampleProvider provider = bufferProvider;
         if (effects is not null)
         {
@@ -126,6 +134,7 @@ public sealed class PlaybackService : IDisposable
         _endFrame = bufferProvider.EndFrame;
         _loopStartFrame = bufferProvider.LoopStartFrame;
         _loop = bufferProvider.Loop;
+
         _seekFrame = startFrame;
         _playedAtSeek = 0;
         output.Play();
@@ -148,6 +157,7 @@ public sealed class PlaybackService : IDisposable
         _startFrame = startFrame;
         _endFrame = int.MaxValue;
         _loop = false;
+        _speed = 1;
         _seekFrame = startFrame;
         _playedAtSeek = 0;
         output.Play();
