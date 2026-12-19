@@ -13,6 +13,7 @@ Musikliebhaber ohne Vorkenntnisse. **Version 1.0** umfasst:
 - **Aufnahmen abgleichen (seit 1.3):** mehrere Aufnahmen desselben Stücks (Handy, Rekorder, Mischpult …) automatisch sample-genau übereinanderlegen – auch wenn die Geräte unterschiedlich schnell liefen
 - **Gruppen-Equalizer (seit 1.4):** mehrere Spuren gemeinsam mit dem 15-Band-Equalizer entzerren – live während der Wiedergabe
 - **Einfügen aus anderen Aufnahmen (seit 1.5):** Ausschnitte über Dateigrenzen hinweg einfügen (Format wird angepasst), *Einfügen und mischen* legt sie wie eine zusätzliche Spur über die Aufnahme, gemeinsame Zwischenablage mit dem Mischpult
+- **Instrumente getrennt regeln (seit 1.6):** Schlagzeug, Bass sowie Gitarren & Rest einer fertigen Aufnahme getrennt lauter, leiser oder ganz aus – **ohne KI**; auf Wunsch als drei Spuren ins Mischpult
 
 ## Aufnahmen abgleichen (Version 1.3)
 
@@ -179,6 +180,7 @@ ganze Datei), laufen im Hintergrund und lassen sich mit Strg+Z zurücknehmen.
 | **Live-Equalizer** | **15 Bänder** von 25 Hz bis 16 kHz (2/3-Oktave, ±12 dB) · Vorverstärkung · 13 Voreinstellungen (Bass-Boost, Rock, Stimme, Loudness …) · **wirkt sofort beim Abspielen** · **Pro-Kanal-EQ:** links und rechts getrennt einstellbar · Ein/Aus für Vorher-/Nachher-Vergleich · „In Audio übernehmen“ · beim Export einrechenbar · Schutz vor Übersteuerung · Einstellung wird gespeichert |
 | **Live-Hall** | Freeverb-Hall mit **Drehreglern**: Stärke **pro Kanal** (links/rechts), Raumgröße, Dämpfung · wirkt sofort beim Abspielen · „In Audio übernehmen“ (bei der ganzen Datei mit Ausklingen am Ende) · beim Export einrechenbar |
 | **Live-Kompressor** | Schwelle, Verhältnis, Attack, Release, Aufholverstärkung (Drehregler) · Stärke pro Kanal (Parallel-Kompression) · L/R gekoppelt oder getrennt · Anzeige der Pegelreduktion |
+| **Instrumente getrennt regeln** | Menü *Effekte → Instrumente getrennt regeln …*: **Schlagzeug**, **Bass** sowie **Gitarren & Rest** (dazu zählen auch Gesang und Keyboards) getrennt von -40 dB (aus) bis +12 dB · **Schnellwahl:** ohne Schlagzeug, ohne Bass, ohne Gitarren & Rest, nur Schlagzeug, nur Bass – ideal zum Mitspielen · einstellbare Bass-Grenze · **ohne KI** und ohne Download · auf Wunsch **als drei Spuren in einer Gruppe ins Mischpult**, um beim Abspielen mit den Fadern zu regeln · Grenze: keine perfekte Trennung, ausgeschaltete Anteile können leise durchklingen |
 | **Filter** | Hochpass und Tiefpass (24 dB/Oktave) – z. B. gegen Brummen oder Rauschen |
 | **Verzerrung** | Overdrive (warm), Fuzz (hart), Bitcrusher (Lo-Fi) · Drive, Ton, Stärke pro Kanal |
 | **Chorus & Flanger** | Tempo, Tiefe (Flanger: Rückkopplung) · Stärke pro Kanal · L/R versetzt moduliert für mehr Breite |
@@ -353,6 +355,7 @@ die Oberfläche nur in `MusicWorker.App`. So können Mehrspur- und Noten-Editor 
 - [x] **v1.3 – Aufnahmen abgleichen:** mehrere Aufnahmen automatisch synchronisieren (Versatz und Drift)
 - [x] **v1.4 – Gruppen-Equalizer:** mehrere Spuren gemeinsam entzerren
 - [x] **v1.5 – Einfügen aus anderen Aufnahmen:** Einfügen über Dateigrenzen, Einfügen und mischen, gemeinsame Zwischenablage mit dem Mischpult
+- [x] **v1.6 – Instrumente getrennt regeln:** Schlagzeug, Bass sowie Gitarren & Rest ohne KI trennen und regeln, Schnellwahl (z. B. „Ohne Schlagzeug“), drei Spuren im Mischpult
 - [ ] **Danach – Aussehen:** weitere Gestaltung der Oberfläche (übernimmt der Auftraggeber)
 
 Den Sprint-Plan mit Status gibt es auch als Board in Miro (*MusicWorker – Sprint-Plan*).
@@ -778,6 +781,23 @@ was bewusst so gebaut ist und was sich später leicht ändern lässt.
   klingen, ohne Fader und Effekte) auch in der Zwischenablage des Editors.
 - **Beim Mischen wird nicht automatisch leiser gemacht.** Grund: Eine heimliche Pegeländerung würde die vorhandene
   Aufnahme verfälschen. Wird die Summe zu laut, warnt die Statuszeile mit dem Spitzenpegel.
+
+### v1.6 – Instrumente getrennt regeln
+- **Ohne KI: harmonisch-perkussive Trennung mit Medianfiltern (FitzGerald 2010) plus Frequenzweiche.** Grund:
+  Gewünscht war eine Lösung ohne KI-Anbindung. Im Spektrogramm sind Schläge senkrechte Linien (kurz, über alle
+  Frequenzen), gehaltene Töne waagrechte (lang, auf einer Frequenz) – zwei Medianfilter trennen beides. Der gehaltene
+  Anteil wird an der Bass-Grenze (Standard 180 Hz, einstellbar) in Bass und Rest geteilt. Kein Download, kein Modell,
+  funktioniert offline auf jedem Rechner.
+- **Drei Anteile statt „Gitarre“ einzeln.** Grund: Ohne KI lassen sich Gitarre, Keyboard und Gesang nicht sicher
+  auseinanderhalten – sie klingen alle gehalten und liegen im selben Frequenzbereich. Ehrlich benannt heißt der dritte
+  Anteil deshalb „Gitarren & Rest“. Wer den Gesang zusätzlich herausnehmen will, kombiniert mit der KI-Gesangstrennung.
+- **Weiche Masken, die sich zu 1 summieren.** Grund: Bei 0 dB auf allen Reglern bleibt die Aufnahme bitgenau gleich,
+  und die drei Mischpult-Spuren ergeben zusammen exakt das Original. Weiche statt harter Masken vermeiden das
+  „Blubbern“ (musikalisches Rauschen) harter Trennungen, dafür klingen ausgeschaltete Anteile leise durch.
+- **Masken aus der Kanalsumme, für alle Kanäle gleich.** Grund: Getrennt berechnete Masken je Kanal ließen das
+  Stereobild wackeln.
+- **Zwei Wege: direkt anwenden oder drei Spuren ins Mischpult.** Grund: Die Trennung dauert etwa 7 – 8 Sekunden pro
+  Minute Musik. Fürs Ausprobieren ist das Mischpult besser – einmal trennen, dann mit den Fadern live regeln.
 
 ## Verwendete Bibliotheken
 

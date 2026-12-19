@@ -378,6 +378,8 @@
                 <MenuItem Header="E_cho in Audio übernehmen" Command="{Binding ApplyDelayCommand}" />
                 <MenuItem Header="_Hall in Audio übernehmen" Command="{Binding ApplyReverbCommand}" />
                 <MenuItem Header="_Tempo &amp; Tonhöhe …" Command="{Binding TempoPitchCommand}" />
+                <MenuItem Header="_Instrumente getrennt regeln (Schlagzeug, Bass, Gitarren) …" Command="{Binding BalanceInstrumentsCommand}"
+                          ToolTip="Schlagzeug, Bass sowie Gitarren &amp; Rest einer fertigen Aufnahme getrennt lauter oder leiser machen – ohne KI; auf Wunsch als drei Spuren ins Mischpult" />
                 <Separator />
                 <MenuItem Header="_Einblenden (Fade In)" Command="{Binding FadeInCommand}" />
                 <MenuItem Header="_Ausblenden (Fade Out)" Command="{Binding FadeOutCommand}" />

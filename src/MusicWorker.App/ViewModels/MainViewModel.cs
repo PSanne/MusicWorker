@@ -2857,7 +2857,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             ApplyChorusCommand, ApplyFlangerCommand, TempoPitchCommand,
             FadeInCommand, FadeOutCommand, ReverseCommand, MuteCommand,
             AnalyzePitchCommand, CorrectPitchCommand, AutotuneCommand, PitchRampCommand, VoiceEffectCommand, DetectTempoAndKeyCommand,
-            DeEsserCommand, NaturalPitchCommand, SeparateVocalsCommand,
+            DeEsserCommand, NaturalPitchCommand, SeparateVocalsCommand, BalanceInstrumentsCommand,
             MeasureLoudnessCommand, NormalizeLoudnessCommand, DeclickCommand, RepairSpectrumCommand,
             LearnNoiseProfileCommand, RemoveNoiseCommand,
         ];
