@@ -5,7 +5,7 @@
 MusicWorker vereint **Audio-Editor, Mehrspur-Mischpult und Noten-Editor** in einem Programm – gedacht für
 Musikliebhaber ohne Vorkenntnisse. **Version 1.0** umfasst:
 
-- **Editor:** Schneiden, Live-Effekte mit Presets (EQ, Hall, Kompressor, Echo, Chorus, Flanger, Phaser, Tremolo, Noise-Gate, Bandsättigung, Stereo-Breite …), Lautheit in LUFS, Tonhöhen-Werkzeuge mit Autotune, Spektrogramm, Restaurierung (Rauschen, Knackser, Störgeräusche) sowie De-Esser, natürliche Tonhöhenänderung und **KI-Gesangstrennung**
+- **Editor:** Schneiden, Live-Effekte mit Presets (EQ, Hall, Kompressor, Echo, Chorus, Flanger, Phaser, Tremolo, Noise-Gate, Bandsättigung, Stereo-Breite …), Lautheit in LUFS, Tonhöhen-Werkzeuge mit Autotune, Spektrogramm, Restaurierung (Rauschen, Knackser, Störgeräusche, Übersteuerung, Brummen) sowie De-Esser, natürliche Tonhöhenänderung und **KI-Gesangstrennung**
 - **Mischpult:** Spuren mit Fadern, Panorama, Sends, Bussen, Gruppen, Hüllkurven und Auto-Absenkung · Schnitt, Fade-Griffe, Mehrfachauswahl, Kopieren/Einfügen · Takt-Raster mit **Tempospur** · Aufnahme mit Punch-In, Takes/Comping, **geringer Latenz (WASAPI/ASIO) und Mithören** · Mixdown, Einzelspuren und viele Formate (WAV, FLAC, MP3, M4A, OGG)
 - **Noten:** Piano-Roll, Instrumente und SoundFonts, MIDI, **Akkorde, Akkordfolgen, Arpeggiator, Schlagzeug-Raster** und ein **Notenblatt** zum Drucken oder als PDF
 - **Sicherheit & Hilfe:** automatische Sicherung, Marker, Handbuch (F1) und Update-Hinweis
@@ -16,6 +16,7 @@ Musikliebhaber ohne Vorkenntnisse. **Version 1.0** umfasst:
 - **Instrumente getrennt regeln (seit 1.6):** Schlagzeug, Bass sowie Gitarren & Rest einer fertigen Aufnahme getrennt lauter, leiser oder ganz aus – **ohne KI**; auf Wunsch als drei Spuren ins Mischpult
 - **Üben (seit 1.7):** Übungsmodus mit live verändertem Tempo und Tonhöhe, Schleife über ganze Takte, **Akkorderkennung** über der Wellenform und **Taktraster** mit Einrasten
 - **Schneiden (seit 1.8):** knackfreie Schnitte (Mikro-Überblendung), **Pausen kürzen** und **an Markern aufteilen** (jedes Stück als eigene Datei)
+- **Reparieren (seit 1.9):** **Übersteuerung reparieren** (Declipper), **Brummen entfernen** (50/60 Hz, automatisch erkannt) und der **spektrale Radierer** auf Umschalt+Entf
 
 ## Aufnahmen abgleichen (Version 1.3)
 
@@ -75,6 +76,9 @@ Alles im neuen Menü **„Reparieren“** des Editors – wirkt auf die Auswahl 
 |---|---|
 | **Knackser und Knistern entfernen** | Für digitalisierte Schallplatten und Kassetten oder Klicks von Schnitten: kurze Störungen werden gefunden und aus dem Klang davor und danach neu berechnet · Empfindlichkeit und größte Länge einstellbar · meldet, wie viele Knackser entfernt wurden |
 | **Störgeräusch entfernen** | Husten, Klingeln, Stuhlknarren: Stelle markieren → wird durch den Klang davor und danach ersetzt (oder nur leiser gemacht). Im **Spektrogramm mit Strg+Ziehen** lässt sich zusätzlich ein **Frequenzbereich** markieren – dann wird nur z. B. das Klingeln bei 3 kHz entfernt und alles andere bleibt unverändert |
+| **Spektraler Radierer** | *Reparieren → Spektraler Radierer* oder **Umschalt+Entf**: wie *Störgeräusch entfernen*, aber ohne Rückfrage – die Markierung (und ein im Spektrogramm markierter Frequenzbereich) wird sofort durch den Klang davor und danach ersetzt |
+| **Übersteuerung reparieren** | Für zu laut aufgenommene Dateien: flach abgeschnittene Wellenspitzen werden aus dem Verlauf davor und danach nachgebildet · zeigt vorher, wie viel übersteuert ist · macht das Ergebnis auf Wunsch so weit leiser, dass nichts mehr übersteuert |
+| **Brummen entfernen** | Netzbrummen (Erdschleife, Kabel) bei 50 oder 60 Hz samt bis zu 12 Obertönen – die Netzfrequenz wird automatisch erkannt · sehr schmale Kerbfilter, vorwärts und rückwärts angewandt (keine zeitliche Verschiebung) |
 | **Rauschen entfernen** | Wie bisher (Rauschprofil lernen, dann entfernen) – jetzt ebenfalls im Menü „Reparieren“ |
 
 ## Presets & neue Effekte (Version 0.11)
@@ -241,6 +245,7 @@ ganze Datei), laufen im Hintergrund und lassen sich mit Strg+Z zurücknehmen.
 | Zum vorherigen / nächsten Marker | Bild↑ / Bild↓ |
 | Marker verschieben / umbenennen / löschen | Fähnchen ziehen / Doppelklick / Rechtsklick |
 | Frequenzbereich markieren (Spektrogramm) | Strg + Ziehen – für *Reparieren → Störgeräusch entfernen* |
+| Spektraler Radierer (Markierung ersetzen) | Umschalt+Entf |
 | Handbuch | F1 (Menü *Hilfe*; dort auch alle Tastenkürzel) |
 | EQ-Regler auf 0 dB | Doppelklick auf den Regler |
 | Drehregler (Hall) | hoch/runter ziehen (mit Umschalt feiner) · Mausrad · Pfeiltasten · Doppelklick = Standardwert |
@@ -320,7 +325,7 @@ MusicWorker.sln
 │  │  ├─ Notes/                  Noten (Ticks), Quantisieren, Humanisieren, Transponieren, Stimmaufteilung, MIDI-Dateien lesen/schreiben
 │  │  ├─ Synthesis/              Eingebauter Synthesizer (10 Instrumente), SoundFont-Wiedergabe, Noten → Audio
 │  │  ├─ Mixing/                 Misch-Engine: Spuren, Panorama, Fader, Gruppen, Sends, Effekt-Busse, Inserts, Hüllkurven, Auto-Absenkung, Master, Mixdown, Einzelspuren
-│  │  ├─ Dsp/                    Biquad-Filter, 15-Band-Equalizer, Kompressor, Echo, Hall (Freeverb), FFT/STFT & Spektrumanalyse, Zeitstreckung (WSOLA), Resampler, Tonhöhenerkennung (YIN), Pitch-Shifter, Rauschentfernung, Lautheit (LUFS) & echte Spitzen, Noise-Gate, Tremolo, Phaser, Stereo-Breite, Bandsättigung, Knackser-Entfernung, spektrale Reparatur
+│  │  ├─ Dsp/                    Biquad-Filter, 15-Band-Equalizer, Kompressor, Echo, Hall (Freeverb), FFT/STFT & Spektrumanalyse, Zeitstreckung (WSOLA), Resampler, Tonhöhenerkennung (YIN), Pitch-Shifter, Rauschentfernung, Lautheit (LUFS) & echte Spitzen, Noise-Gate, Tremolo, Phaser, Stereo-Breite, Bandsättigung, Knackser-Entfernung, spektrale Reparatur, Declipper, Brumm-Entferner
 │  │  ├─ Effects/                Lautstärke, Normalisieren, Fades, Equalizer, Tempo/Tonhöhe, Umkehren, Autotune, Tonhöhen-Verlauf, Stimmeffekte
 │  │  └─ Visualization/          Wellenform-Spitzen, Spektrogramm
 │  └─ MusicWorker.App/           WPF-Anwendung (MVVM)
@@ -366,6 +371,7 @@ die Oberfläche nur in `MusicWorker.App`. So können Mehrspur- und Noten-Editor 
 - [x] **v1.6 – Instrumente getrennt regeln:** Schlagzeug, Bass sowie Gitarren & Rest ohne KI trennen und regeln, Schnellwahl (z. B. „Ohne Schlagzeug“), drei Spuren im Mischpult
 - [x] **v1.7 – Üben:** Übungsmodus (Tempo 25 – 200 %, Tonhöhe ±12 Halbtöne live), Akkorde erkennen, Taktraster mit Einrasten und „Takte markieren“
 - [x] **v1.8 – Schneiden:** knackfreie Schnitte, Pausen kürzen, an Markern aufteilen
+- [x] **v1.9 – Reparieren:** Übersteuerung reparieren, Brummen entfernen, spektraler Radierer
 - [ ] **Danach – Aussehen:** weitere Gestaltung der Oberfläche (übernimmt der Auftraggeber)
 
 Den Sprint-Plan mit Status gibt es auch als Board in Miro (*MusicWorker – Sprint-Plan*).
@@ -836,6 +842,23 @@ was bewusst so gebaut ist und was sich später leicht ändern lässt.
   stehen (Atem, Ausklang), nur die Mitte fällt weg.
 - **Aufteilen an Markern, Dateiname aus dem Markernamen.** Grund: Marker gibt es schon (Taste M, umbenennen per
   Doppelklick); so wird aus einem Konzertmitschnitt mit einem Klick eine nummerierte Stückliste.
+
+### v1.9 – Reparieren
+- **Spektraler Radierer = vorhandene spektrale Reparatur ohne Dialog.** Grund: Die Technik gab es seit v0.12 schon
+  (*Störgeräusch entfernen*), sie war nur umständlich zu erreichen. Umschalt+Entf ersetzt die Markierung sofort –
+  Strg+Z holt sie zurück. Ein zweites Verfahren hätte nur verwirrt.
+- **Declipper erkennt „flache“ Spitzen, nicht nur laute.** Grund: Auch saubere Aufnahmen erreichen ihren Höchstwert;
+  abgeschnitten ist eine Stelle erst, wenn mehrere Samples nahezu gleich am Anschlag kleben. So bleiben saubere
+  Dateien unverändert.
+- **Nachbildung mit Hermite-Kurve statt LPC.** Grund: Die Kurve setzt Wert und Steigung an beiden Rändern fort – das
+  ergibt eine natürliche Wellenspitze und ist schnell. Im Test sinkt der Fehler zum Original auf weniger als die Hälfte.
+- **Nach dem Reparieren leiser machen (abschaltbar).** Grund: Die nachgebildeten Spitzen sind höher als die alte
+  Grenze; ohne Leisermachen würden sie beim Speichern wieder abgeschnitten.
+- **Brumm-Entferner mit schmalen Kerbfiltern, vorwärts und rückwärts.** Grund: Ein breiter Hochpass würde Bass und
+  Grundtöne mitnehmen. Kerbfilter (≈ 2,5 Hz breit je Oberton) treffen nur das Brummen; die doppelte Anwendung hebt die
+  Phasenverschiebung auf.
+- **Netzfrequenz automatisch erkennen.** Grund: Wer eine fremde Aufnahme repariert, weiß oft nicht, ob sie aus einem
+  50- oder 60-Hz-Land stammt. Verglichen wird, wie stark sich 50/100/150 Hz bzw. 60/120/180 Hz aus ihrer Umgebung abheben.
 
 ## Verwendete Bibliotheken
 

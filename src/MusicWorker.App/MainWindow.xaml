@@ -260,6 +260,7 @@
         <KeyBinding Key="L" Modifiers="Ctrl" Command="{Binding ToggleLoopCommand}" />
         <KeyBinding Key="R" Modifiers="Ctrl" Command="{Binding RecordKeyCommand}" />
         <KeyBinding Key="Delete" Command="{Binding DeleteKeyCommand}" />
+        <KeyBinding Key="Delete" Modifiers="Shift" Command="{Binding EraseSpectrumCommand}" />
         <KeyBinding Key="Escape" Command="{Binding TransportStopCommand}" />
         <KeyBinding Key="Right" Modifiers="Ctrl" Command="{Binding TransportSkipForwardCommand}" />
         <KeyBinding Key="Left" Modifiers="Ctrl" Command="{Binding TransportSkipBackCommand}" />
@@ -441,6 +442,13 @@
                           ToolTip="Für Schallplatten, Kassetten und Klicks von Schnitten – wirkt auf die Auswahl oder die ganze Datei" />
                 <MenuItem Header="_Störgeräusch entfernen (Husten, Klingeln …) …" Command="{Binding RepairSpectrumCommand}"
                           ToolTip="Markierte Stelle durch den Klang davor und danach ersetzen. Im Spektrogramm mit Strg+Ziehen auch nur einen Frequenzbereich markieren." />
+                <MenuItem Header="Spektraler _Radierer" Command="{Binding EraseSpectrumCommand}" InputGestureText="Umschalt+Entf"
+                          ToolTip="Wie „Störgeräusch entfernen“, aber ohne Rückfrage: Markierung (und im Spektrogramm markierten Frequenzbereich) sofort durch die Umgebung ersetzen" />
+                <Separator />
+                <MenuItem Header="Ü_bersteuerung reparieren …" Command="{Binding DeclipCommand}"
+                          ToolTip="Abgeschnittene, kratzig verzerrte Spitzen einer zu laut aufgenommenen Datei nachbilden" />
+                <MenuItem Header="_Brummen entfernen (50/60 Hz) …" Command="{Binding RemoveHumCommand}"
+                          ToolTip="Netzbrummen samt Obertönen mit sehr schmalen Filtern entfernen" />
             </MenuItem>
             <MenuItem Header="_Ansicht">
                 <MenuItem Header="_Vergrößern" Click="OnZoomInClick" InputGestureText="Strg+Mausrad" />

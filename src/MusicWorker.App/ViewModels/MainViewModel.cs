@@ -2862,7 +2862,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             DeEsserCommand, NaturalPitchCommand, SeparateVocalsCommand, BalanceInstrumentsCommand,
             SetupPracticeCommand, DetectChordsCommand, SetupBeatGridCommand, SelectBarsCommand,
             ShortenPausesCommand, SplitAtMarkersCommand,
-            MeasureLoudnessCommand, NormalizeLoudnessCommand, DeclickCommand, RepairSpectrumCommand,
+            MeasureLoudnessCommand, NormalizeLoudnessCommand, DeclickCommand, RepairSpectrumCommand, EraseSpectrumCommand, DeclipCommand, RemoveHumCommand,
             LearnNoiseProfileCommand, RemoveNoiseCommand,
         ];
         foreach (var command in commands)
