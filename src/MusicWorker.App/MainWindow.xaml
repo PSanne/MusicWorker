@@ -282,9 +282,13 @@
                     </MenuItem.ItemContainerStyle>
                 </MenuItem>
                 <MenuItem Header="_Exportieren …" Command="{Binding ExportCommand}" InputGestureText="Strg+E" />
+                <MenuItem Header="_Titelinformationen (Tags, Cover) …" Command="{Binding EditTagsCommand}"
+                          ToolTip="Titel, Interpret, Album, Jahr, Genre und Cover – werden beim Exportieren in MP3, FLAC, OGG und WAV mitgespeichert" />
                 <MenuItem Header="_Kanäle als Mono-Dateien exportieren …" Command="{Binding ExportChannelsCommand}" />
                 <MenuItem Header="An _Markern aufteilen (jedes Stück als Datei) …" Command="{Binding SplitAtMarkersCommand}"
                           ToolTip="Speichert jeden Abschnitt zwischen zwei Markern als eigene Datei – z. B. einen Konzertmitschnitt in einzelne Songs" />
+                <MenuItem Header="_Stapelverarbeitung (mehrere Dateien) …" Command="{Binding BatchProcessCommand}"
+                          ToolTip="Viele Dateien auf einmal: Stille abschneiden, gleich laut machen (Spitze oder LUFS), ein-/ausblenden und in ein Format umwandeln" />
                 <Separator />
                 <MenuItem Header="_Mehrere Aufnahmen abgleichen …" Command="{Binding SyncRecordingsCommand}"
                           ToolTip="Mehrere Aufnahmen desselben Stücks (z. B. Handy, Rekorder, Mischpult) auswählen – MusicWorker legt sie als Spuren ins Mischpult und richtet sie zeitlich genau aufeinander aus." />
@@ -383,6 +387,10 @@
                           ToolTip="Auf eine empfundene Lautheit bringen, z. B. -14 LUFS für Spotify/YouTube oder -16 LUFS für Podcasts" />
                 <MenuItem Header="Lautheit _messen …" Command="{Binding MeasureLoudnessCommand}"
                           ToolTip="Zeigt Gesamtlautheit (LUFS), Lautheitsumfang und echte Spitze – der Auswahl oder der ganzen Datei" />
+                <MenuItem Header="Mit _Referenz vergleichen (EQ-Vorschlag, A/B) …" Command="{Binding CompareReferenceCommand}"
+                          ToolTip="Ein fertiges Lieblingsstück wählen: MusicWorker vergleicht Lautheit und Klangfarbe, schlägt Equalizer-Einstellungen vor und lässt dich mit A/B (Taste B) gleich laut vergleichen" />
+                <MenuItem Header="Referenz _hören (A/B)" Command="{Binding ToggleReferenceCommand}" IsCheckable="True"
+                          IsChecked="{Binding IsReferenceActive, Mode=OneWay}" InputGestureText="B" />
                 <MenuItem Header="_Equalizer in Audio übernehmen" Command="{Binding ApplyEqualizerCommand}" />
                 <MenuItem Header="_Kompressor in Audio übernehmen" Command="{Binding ApplyCompressorCommand}" />
                 <MenuItem Header="E_cho in Audio übernehmen" Command="{Binding ApplyDelayCommand}" />
@@ -524,6 +532,11 @@
                 <Button Command="{Binding ResetPracticeCommand}" Margin="4,0,0,0" Padding="4,0" ToolTip="Übungsmodus zurücksetzen (100 %, ±0)">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE777;" />
                 </Button>
+                <Separator />
+                <ToggleButton Focusable="False" Padding="7,2" Style="{DynamicResource {x:Static ToolBar.ToggleButtonStyleKey}}"
+                              Content="A/B" FontWeight="SemiBold" IsEnabled="{Binding HasReference}" ToolTipService.ShowOnDisabled="True"
+                              IsChecked="{Binding IsReferenceActive, Mode=TwoWay}"
+                              ToolTip="A/B-Vergleich (Taste B): Wiedergabe zwischen eigener Aufnahme und Referenzstück umschalten – beide gleich laut. Referenz laden: Effekte → Mit Referenz vergleichen …" />
             </ToolBar>
             <ToolBar Visibility="{Binding IsEditorTab, Converter={StaticResource BoolToVisibility}}" IsEnabled="{Binding IsStereo}" ToolTipService.ShowOnDisabled="True"
                      ToolTip="Kanal-Werkzeuge (nur für Stereo-Dateien)">

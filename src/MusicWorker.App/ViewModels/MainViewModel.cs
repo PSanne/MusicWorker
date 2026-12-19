@@ -794,9 +794,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         try
         {
             var markers = _editor.Markers;
+            var tags = Tags;
             await Task.Run(() =>
             {
-                _files.Export(ApplyAll(liveEffects, buffer), path, target.Format);
+                _files.Export(ApplyAll(liveEffects, buffer), path, target.Format, tags);
                 if (AudioFileService.SupportsMarkers(path))
                 {
                     WavMarkers.Append(path, markers); // Marker bleiben in der WAV-Datei erhalten
@@ -1172,7 +1173,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         try
         {
-            _playback.Play(Buffer, start, end, IsLooping, AttachLiveEqualizer, loopStart, PlaybackTempo, PracticeSemitones);
+            if (!TryPlayReference(start, end, loopStart))
+            {
+                _playback.Play(Buffer, start, end, IsLooping, AttachLiveEqualizer, loopStart, PlaybackTempo, PracticeSemitones);
+            }
         }
         catch (Exception ex)
         {
@@ -1732,6 +1736,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 _files.Load(path),
                 AudioFileService.SupportsMarkers(path) ? WavMarkers.Read(path) : MarkerList.Empty));
             _editor.Load(buffer, markers);
+            Tags = await Task.Run(() => AudioTagFiles.Read(path));
             FilePath = path;
             DocumentName = null;
             LinkedClip = null;
@@ -2862,7 +2867,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             DeEsserCommand, NaturalPitchCommand, SeparateVocalsCommand, BalanceInstrumentsCommand,
             SetupPracticeCommand, DetectChordsCommand, SetupBeatGridCommand, SelectBarsCommand,
             ShortenPausesCommand, SplitAtMarkersCommand,
-            MeasureLoudnessCommand, NormalizeLoudnessCommand, DeclickCommand, RepairSpectrumCommand, EraseSpectrumCommand, DeclipCommand, RemoveHumCommand,
+            MeasureLoudnessCommand, NormalizeLoudnessCommand, DeclickCommand, RepairSpectrumCommand, EditTagsCommand, CompareReferenceCommand, EraseSpectrumCommand, DeclipCommand, RemoveHumCommand,
             LearnNoiseProfileCommand, RemoveNoiseCommand,
         ];
         foreach (var command in commands)

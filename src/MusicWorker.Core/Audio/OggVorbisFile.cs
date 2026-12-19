@@ -20,14 +20,14 @@ public static class OggVorbisFile
     /// </summary>
     public const float Quality = 0.5f;
 
-    public static void Write(AudioBuffer buffer, string path)
+    public static void Write(AudioBuffer buffer, string path, AudioTags? tags = null)
     {
         using var stream = new FileStream(path, FileMode.Create, FileAccess.Write);
-        Write(buffer, stream);
+        Write(buffer, stream, tags);
     }
 
-    /// <summary>Schreibt OGG Vorbis (Stereo; Mono wird auf beide Kanäle verteilt).</summary>
-    public static void Write(AudioBuffer buffer, Stream output)
+    /// <summary>Schreibt OGG Vorbis (Stereo; Mono wird auf beide Kanäle verteilt), auf Wunsch mit Tags und Cover.</summary>
+    public static void Write(AudioBuffer buffer, Stream output, AudioTags? tags = null)
     {
         ArgumentNullException.ThrowIfNull(buffer);
         if (buffer.Channels > 2)
@@ -55,10 +55,9 @@ public static class OggVorbisFile
         int paddedFrames = frames + priming;
         var info = VorbisInfo.InitVariableBitRate(channels, buffer.SampleRate, Quality);
         var ogg = new OggStream(new Random().Next());
-        var comments = new Comments();
-        comments.AddTag("ENCODER", "MusicWorker");
         ogg.PacketIn(HeaderPacketBuilder.BuildInfoPacket(info));
-        ogg.PacketIn(HeaderPacketBuilder.BuildCommentsPacket(comments));
+        // Kommentar-Paket selbst bauen: Der Kodierer speichert Umlaute sonst als Latin-1 statt als UTF-8.
+        ogg.PacketIn(new OggPacket(CommentsPacket(tags ?? AudioTags.Empty), false, 0, 1));
         ogg.PacketIn(HeaderPacketBuilder.BuildBooksPacket(info));
         FlushPages(ogg, pages, force: true);
 
@@ -126,6 +125,21 @@ public static class OggVorbisFile
         }
 
         return new AudioBuffer(samples.ToArray(), reader.SampleRate, channels);
+    }
+
+    /// <summary>Vorbis-Kommentar-Header: Typ 3, „vorbis“, Hersteller und Felder (UTF-8), Rahmenbit.</summary>
+    private static byte[] CommentsPacket(AudioTags tags)
+    {
+        if (tags.Cover is not null)
+        {
+            var withPicture = tags.VorbisComments()
+                .Append(("METADATA_BLOCK_PICTURE", Convert.ToBase64String(AudioTagFiles.FlacPictureBody(tags))));
+            return Packet(AudioTagFiles.VorbisCommentBody(withPicture));
+        }
+
+        return Packet(AudioTagFiles.VorbisCommentBody(tags.VorbisComments()));
+
+        static byte[] Packet(byte[] body) => [3, .. "vorbis"u8, .. body, 1];
     }
 
     private static void FlushPages(OggStream ogg, List<(byte[] Header, byte[] Body)> pages, bool force)

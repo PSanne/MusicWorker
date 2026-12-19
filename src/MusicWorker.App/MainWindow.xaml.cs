@@ -223,6 +223,13 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (e.Key == Key.B && _viewModel.IsEditorTab && _viewModel.ToggleReferenceCommand.CanExecute(null))
+        {
+            _viewModel.ToggleReferenceCommand.Execute(null); // A/B: Referenz ↔ eigene Aufnahme
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key != Key.Space)
         {
             return;

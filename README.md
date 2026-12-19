@@ -17,6 +17,7 @@ Musikliebhaber ohne Vorkenntnisse. **Version 1.0** umfasst:
 - **Üben (seit 1.7):** Übungsmodus mit live verändertem Tempo und Tonhöhe, Schleife über ganze Takte, **Akkorderkennung** über der Wellenform und **Taktraster** mit Einrasten
 - **Schneiden (seit 1.8):** knackfreie Schnitte (Mikro-Überblendung), **Pausen kürzen** und **an Markern aufteilen** (jedes Stück als eigene Datei)
 - **Reparieren (seit 1.9):** **Übersteuerung reparieren** (Declipper), **Brummen entfernen** (50/60 Hz, automatisch erkannt) und der **spektrale Radierer** auf Umschalt+Entf
+- **Komfort (seit 1.10):** **Stapelverarbeitung** vieler Dateien (Stille abschneiden, gleich laut, Ein-/Ausblenden, Format), **Titelinformationen mit Cover** beim Export und **Referenz-Vergleich** mit EQ-Vorschlag und A/B-Hören
 
 ## Aufnahmen abgleichen (Version 1.3)
 
@@ -185,6 +186,9 @@ ganze Datei), laufen im Hintergrund und lassen sich mit Strg+Z zurücknehmen.
 | **Schneiden & Trimmen** | Bereich mit der Maus markieren · Ausschneiden, Kopieren, Einfügen, Löschen · Auf Auswahl zuschneiden · **Stille einfügen** · **Rückgängig/Wiederholen** (50 Schritte) |
 | **Knackfreie Schnitte** | *Bearbeiten → Knackfreie Schnitte* (standardmäßig an): Beim Löschen, Ausschneiden und Einfügen werden die Nahtstellen 4 ms lang übergeblendet – kein Knacken mehr, die Länge bleibt exakt gleich · ausschaltbar für sample-genaue harte Schnitte · Einstellung wird gespeichert |
 | **Pausen kürzen** | *Bearbeiten → Pausen kürzen …*: findet Stille (Schwelle in dB, Mindestlänge) und kürzt jede Pause auf eine Wunschlänge – Anfang und Ende der Pause bleiben stehen · Auswahl oder ganze Datei · meldet, wie viele Sekunden gespart wurden |
+| **Stapelverarbeitung** | *Datei → Stapelverarbeitung …*: viele Dateien auf einmal wählen → Stille am Rand abschneiden, Lautstärke angleichen (Spitze -1 dB oder ein LUFS-Ziel), ein-/ausblenden und in ein Format umwandeln · Ergebnis in einen Zielordner, Originale bleiben unverändert · Titelinformationen der Quellen werden übernommen · fehlerhafte Dateien werden einzeln gemeldet |
+| **Titelinformationen (Tags)** | *Datei → Titelinformationen …*: Titel, Interpret, Album, Jahr, Genre, Titelnummer, Kommentar und **Cover** (JPEG/PNG) · werden beim Öffnen gelesen und beim Export geschrieben: MP3 (ID3v2.3), FLAC und OGG (Vorbis-Kommentare mit Cover), WAV (LIST/INFO, ohne Cover) |
+| **Referenz-Vergleich** | *Effekte → Mit Referenz vergleichen …*: ein fertiges Lieblingsstück wählen → Vergleich von Lautheit und Klangfarbe (15 EQ-Bänder), verständliche Zusammenfassung und **EQ-Vorschlag** zum Übernehmen · **A/B-Hören** (Werkzeugleiste oder Taste **B**): Referenz und eigene Aufnahme gleich laut, Umschalten an derselben Stelle |
 | **An Markern aufteilen** | *Datei → An Markern aufteilen …*: jeder Abschnitt zwischen zwei Markern wird eine eigene Datei („Konzert 01 – Intro.mp3“, „Konzert 02 – Song 2.mp3“ …) – im gewählten Format, auf Wunsch mit Live-Effekten |
 | **Live-Equalizer** | **15 Bänder** von 25 Hz bis 16 kHz (2/3-Oktave, ±12 dB) · Vorverstärkung · 13 Voreinstellungen (Bass-Boost, Rock, Stimme, Loudness …) · **wirkt sofort beim Abspielen** · **Pro-Kanal-EQ:** links und rechts getrennt einstellbar · Ein/Aus für Vorher-/Nachher-Vergleich · „In Audio übernehmen“ · beim Export einrechenbar · Schutz vor Übersteuerung · Einstellung wird gespeichert |
 | **Live-Hall** | Freeverb-Hall mit **Drehreglern**: Stärke **pro Kanal** (links/rechts), Raumgröße, Dämpfung · wirkt sofort beim Abspielen · „In Audio übernehmen“ (bei der ganzen Datei mit Ausklingen am Ende) · beim Export einrechenbar |
@@ -242,6 +246,7 @@ ganze Datei), laufen im Hintergrund und lassen sich mit Strg+Z zurücknehmen.
 | Ein-/Ausblenden (Mischpult) | weiße Griffe oben links/rechts am Clip ziehen |
 | Spuren sortieren, Farbe, Höhe (Mischpult) | Spurnamen ziehen · Rechtsklick auf den Spurnamen |
 | Marker setzen | M (Editor und Mischpult) |
+| A/B: Referenz ↔ eigene Aufnahme | B (nach *Effekte → Mit Referenz vergleichen*) |
 | Zum vorherigen / nächsten Marker | Bild↑ / Bild↓ |
 | Marker verschieben / umbenennen / löschen | Fähnchen ziehen / Doppelklick / Rechtsklick |
 | Frequenzbereich markieren (Spektrogramm) | Strg + Ziehen – für *Reparieren → Störgeräusch entfernen* |
@@ -318,8 +323,8 @@ MusicWorker.sln
 ├─ installer/                    Setup-Skript (Inno Setup), wird beim Release automatisch gebaut
 ├─ src/
 │  ├─ MusicWorker.Core/          Plattformunabhängiger Kern (ohne UI, voll testbar)
-│  │  ├─ Audio/                  AudioBuffer (unveränderlich), Dezibel-Umrechnung, Marker in WAV-Dateien (cue/labl), FLAC (eigener Kodierer/Dekodierer), OGG Vorbis
-│  │  ├─ Editing/                AudioEditor, Auswahl, Rückgängig/Wiederholen (Command-Pattern), Marker
+│  │  ├─ Audio/                  AudioBuffer (unveränderlich), Dezibel-Umrechnung, Marker in WAV-Dateien (cue/labl), FLAC (eigener Kodierer/Dekodierer), OGG Vorbis, Titelinformationen (ID3, Vorbis-Kommentare, LIST/INFO)
+│  │  ├─ Editing/                AudioEditor, Auswahl, Rückgängig/Wiederholen (Command-Pattern), Marker, Schnittwerkzeuge, Stapelverarbeitung
 │  │  ├─ Persistence/            Automatische Sicherung & Wiederherstellung, Update-Prüfung (Versionsvergleich), eigene Presets
 │  │  ├─ Recording/              Takes & Comping (Zusammenstellen mit Überblendung), Metronom, Zuordnung von Aufnahmen zur Zeitleiste
 │  │  ├─ Notes/                  Noten (Ticks), Quantisieren, Humanisieren, Transponieren, Stimmaufteilung, MIDI-Dateien lesen/schreiben
@@ -372,6 +377,7 @@ die Oberfläche nur in `MusicWorker.App`. So können Mehrspur- und Noten-Editor 
 - [x] **v1.7 – Üben:** Übungsmodus (Tempo 25 – 200 %, Tonhöhe ±12 Halbtöne live), Akkorde erkennen, Taktraster mit Einrasten und „Takte markieren“
 - [x] **v1.8 – Schneiden:** knackfreie Schnitte, Pausen kürzen, an Markern aufteilen
 - [x] **v1.9 – Reparieren:** Übersteuerung reparieren, Brummen entfernen, spektraler Radierer
+- [x] **v1.10 – Komfort:** Stapelverarbeitung, Titelinformationen mit Cover, Referenz-Vergleich mit EQ-Vorschlag und A/B
 - [ ] **Danach – Aussehen:** weitere Gestaltung der Oberfläche (übernimmt der Auftraggeber)
 
 Den Sprint-Plan mit Status gibt es auch als Board in Miro (*MusicWorker – Sprint-Plan*).
@@ -859,6 +865,26 @@ was bewusst so gebaut ist und was sich später leicht ändern lässt.
   Phasenverschiebung auf.
 - **Netzfrequenz automatisch erkennen.** Grund: Wer eine fremde Aufnahme repariert, weiß oft nicht, ob sie aus einem
   50- oder 60-Hz-Land stammt. Verglichen wird, wie stark sich 50/100/150 Hz bzw. 60/120/180 Hz aus ihrer Umgebung abheben.
+
+### v1.10 – Komfort
+- **Stapelverarbeitung mit fester, kurzer Kette.** Grund: Die häufigsten Aufgaben bei vielen Dateien sind immer dieselben
+  (Stille weg, gleich laut, Ausblenden, umwandeln). Eine frei zusammenstellbare Effektkette wäre mächtiger, aber für
+  Gelegenheitsnutzer schwer zu bedienen. Die Originale werden nie überschrieben – gleicher Name im Zielordner,
+  sonst „(bearbeitet)“.
+- **Fehler einzeln melden statt abbrechen.** Grund: Bei 50 Dateien soll eine kaputte nicht die anderen 49 aufhalten.
+- **Tags selbst schreiben statt einer weiteren Bibliothek.** Grund: ID3v2.3, Vorbis-Kommentare und LIST/INFO sind
+  einfache Formate; so bleibt das Setup klein und es gibt keine neue Lizenz. ID3v2.3 statt 2.4, weil Windows und ältere
+  Autoradios 2.4 oft nicht lesen.
+- **Vorbis-Kommentare in OGG selbst bauen.** Grund: Der OGG-Kodierer speichert Umlaute als Latin-1 statt UTF-8 –
+  „Ämter“ würde in Playern falsch angezeigt.
+- **Kein Cover in WAV, keine Tags in M4A.** Grund: WAV hat keinen verbreiteten Platz für Bilder; MP4-Atome nachträglich zu
+  ändern ist aufwendig und fehleranfällig. Wer Tags braucht, nimmt MP3, FLAC oder OGG – das steht im Dialog.
+- **Referenz-Vergleich gleicht nur die Balance an, nicht die Lautstärke.** Grund: Lauter klingt fast immer „besser“.
+  Der Gesamtpegel wird herausgerechnet (Median über alle Bänder); die Lautheit zeigt der Vergleich getrennt an.
+- **Vorschlag geglättet, auf ±6 dB begrenzt und nur zu 70 %.** Grund: Ein Stück soll der Referenz ähnlicher werden,
+  nicht eine Kopie ihres Klangs; schmale, starke Korrekturen klingen künstlich.
+- **A/B gleich laut und an derselben Stelle.** Grund: Nur so hört man wirklich den Klangunterschied. Die Referenz wird
+  dafür auf die Lautheit der eigenen Aufnahme gebracht; der Live-EQ wirkt dabei nicht auf die Referenz.
 
 ## Verwendete Bibliotheken
 

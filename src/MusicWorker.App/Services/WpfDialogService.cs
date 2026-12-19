@@ -141,6 +141,12 @@ public sealed class WpfDialogService : IDialogService
         return dialog.ShowDialog() == true ? dialog.Text : null;
     }
 
+    public MusicWorker.Core.Audio.AudioTags? EditTags(MusicWorker.Core.Audio.AudioTags current, string note)
+    {
+        var dialog = new TagsDialog(current, note) { Owner = Owner };
+        return dialog.ShowDialog() == true ? dialog.Result : null;
+    }
+
     public void ShowInfo(string message, string title)
     {
         if (Owner is { } owner)

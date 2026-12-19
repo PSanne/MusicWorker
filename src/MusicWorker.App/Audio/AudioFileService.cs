@@ -109,8 +109,16 @@ public sealed class AudioFileService
     /// <summary>Exportiert im Format passend zur Dateiendung (WAV wird mit 16 Bit geschrieben).</summary>
     public void Export(AudioBuffer buffer, string path) => Export(buffer, path, FormatFor(path, ExportFormat.Wav16));
 
+    /// <summary>Exportiert im gewählten Format und schreibt – wo das Format es kann – Titelinformationen und Cover.</summary>
+    public void Export(AudioBuffer buffer, string path, ExportFormat format, AudioTags? tags)
+    {
+        Export(buffer, path, format, tags, writeTags: true);
+    }
+
     /// <summary>Exportiert im gewählten Format.</summary>
-    public void Export(AudioBuffer buffer, string path, ExportFormat format)
+    public void Export(AudioBuffer buffer, string path, ExportFormat format) => Export(buffer, path, format, null, writeTags: false);
+
+    private void Export(AudioBuffer buffer, string path, ExportFormat format, AudioTags? tags, bool writeTags)
     {
         ISampleProvider source = new AudioBufferSampleProvider(buffer, 0, buffer.FrameCount);
         switch (format)
@@ -131,11 +139,16 @@ public sealed class AudioFileService
                 ExportAac(buffer, path);
                 break;
             case ExportFormat.Ogg:
-                OggVorbisFile.Write(buffer, path);
+                OggVorbisFile.Write(buffer, path, tags);
                 break;
             default:
                 WaveFileWriter.CreateWaveFile16(path, source);
                 break;
+        }
+
+        if (writeTags && tags is { IsEmpty: false } && format != ExportFormat.Ogg)
+        {
+            AudioTagFiles.Write(path, tags);
         }
     }
 
