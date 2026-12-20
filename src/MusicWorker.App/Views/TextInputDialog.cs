@@ -9,16 +9,24 @@ public sealed class TextInputDialog : Window
 {
     private readonly TextBox _box;
 
-    public TextInputDialog(string title, string prompt, string initialText)
+    public TextInputDialog(string title, string prompt, string initialText, bool multiline = false)
     {
         Title = title;
-        Width = 380;
+        Width = multiline ? 520 : 380;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
 
         _box = new TextBox { Text = initialText, Margin = new Thickness(0, 6, 0, 12), Padding = new Thickness(3) };
+        if (multiline)
+        {
+            _box.AcceptsReturn = true;
+            _box.TextWrapping = TextWrapping.Wrap;
+            _box.Height = 260;
+            _box.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        }
+
         var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 80, Margin = new Thickness(0, 0, 8, 0) };
         ok.Click += (_, _) => DialogResult = true;
         var cancel = new Button { Content = "Abbrechen", IsCancel = true, MinWidth = 80 };
@@ -36,7 +44,11 @@ public sealed class TextInputDialog : Window
         Loaded += (_, _) =>
         {
             _box.Focus();
-            _box.SelectAll();
+            if (!multiline)
+            {
+                _box.SelectAll();
+            }
+
             Keyboard.Focus(_box);
         };
     }

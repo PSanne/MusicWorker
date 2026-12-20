@@ -2746,7 +2746,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             while (await timer.WaitForNextTickAsync(token) && !token.IsCancellationRequested)
             {
+                int previousFrame = PlayheadFrame;
                 PlayheadFrame = _playback.CurrentFrame;
+                CheckLoopWrap(previousFrame, PlayheadFrame);
                 UpdateSpectrum();
                 UpdateLiveLoudness();
                 if (_liveCompressor is { } liveCompressor)
@@ -2867,7 +2869,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             DeEsserCommand, NaturalPitchCommand, SeparateVocalsCommand, BalanceInstrumentsCommand,
             SetupPracticeCommand, DetectChordsCommand, SetupBeatGridCommand, SelectBarsCommand,
             ShortenPausesCommand, SplitAtMarkersCommand,
-            MeasureLoudnessCommand, NormalizeLoudnessCommand, DeclickCommand, RepairSpectrumCommand, EditTagsCommand, CompareReferenceCommand, EraseSpectrumCommand, DeclipCommand, RemoveHumCommand,
+            MeasureLoudnessCommand, NormalizeLoudnessCommand, DeclickCommand, RepairSpectrumCommand, SetupSpeedTrainerCommand, DetectSongStructureCommand, TranscribeMelodyCommand, AssignLyricsCommand, EditTagsCommand, CompareReferenceCommand, EraseSpectrumCommand, DeclipCommand, RemoveHumCommand,
             LearnNoiseProfileCommand, RemoveNoiseCommand,
         ];
         foreach (var command in commands)

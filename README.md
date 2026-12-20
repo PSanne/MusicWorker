@@ -18,6 +18,7 @@ Musikliebhaber ohne Vorkenntnisse. **Version 1.0** umfasst:
 - **Schneiden (seit 1.8):** knackfreie Schnitte (Mikro-Überblendung), **Pausen kürzen** und **an Markern aufteilen** (jedes Stück als eigene Datei)
 - **Reparieren (seit 1.9):** **Übersteuerung reparieren** (Declipper), **Brummen entfernen** (50/60 Hz, automatisch erkannt) und der **spektrale Radierer** auf Umschalt+Entf
 - **Komfort (seit 1.10):** **Stapelverarbeitung** vieler Dateien (Stille abschneiden, gleich laut, Ein-/Ausblenden, Format), **Titelinformationen mit Cover** beim Export und **Referenz-Vergleich** mit EQ-Vorschlag und A/B-Hören
+- **Üben & Verstehen (seit 1.11):** **Tempo-Trainer** (Schleife wird mit jedem Durchlauf schneller), **Songteile erkennen** (Intro, Strophe, Refrain … als Marker), **Melodie in Noten umwandeln** und **Liedtext** groß mitlaufen lassen
 
 ## Aufnahmen abgleichen (Version 1.3)
 
@@ -186,6 +187,10 @@ ganze Datei), laufen im Hintergrund und lassen sich mit Strg+Z zurücknehmen.
 | **Schneiden & Trimmen** | Bereich mit der Maus markieren · Ausschneiden, Kopieren, Einfügen, Löschen · Auf Auswahl zuschneiden · **Stille einfügen** · **Rückgängig/Wiederholen** (50 Schritte) |
 | **Knackfreie Schnitte** | *Bearbeiten → Knackfreie Schnitte* (standardmäßig an): Beim Löschen, Ausschneiden und Einfügen werden die Nahtstellen 4 ms lang übergeblendet – kein Knacken mehr, die Länge bleibt exakt gleich · ausschaltbar für sample-genaue harte Schnitte · Einstellung wird gespeichert |
 | **Pausen kürzen** | *Bearbeiten → Pausen kürzen …*: findet Stille (Schwelle in dB, Mindestlänge) und kürzt jede Pause auf eine Wunschlänge – Anfang und Ende der Pause bleiben stehen · Auswahl oder ganze Datei · meldet, wie viele Sekunden gespart wurden |
+| **Tempo-Trainer** | *Wiedergabe → Tempo-Trainer …*: Start-, Schritt- und Zieltempo sowie Durchläufe je Stufe – die Schleife wird automatisch schneller, die Statuszeile zeigt Tempo und Durchlauf |
+| **Songteile erkennen** | *Tonhöhe & Spektrum → Songteile erkennen*: findet Intro, Strophen, Refrains, Bridge und Outro anhand von Klangmuster (Chroma) und Lautstärke und setzt sie als Marker (Bild↑/Bild↓ springt) – ohne KI |
+| **Melodie in Noten** | *Tonhöhe & Spektrum → Melodie in Noten umwandeln …*: einstimmige Aufnahmen (Gesang, Pfeifen, Gitarrenlinie) werden zu Noten – als Notenspur im Mischpult oder als MIDI-Datei, Tempo aus dem Taktraster oder automatisch erkannt, Einrasten auf Sechzehntel/Achtel |
+| **Liedtext** | *Ansicht → Liedtext an Marker verteilen …*: Zeile 1 an Marker 1 usw. (Marker beim Abspielen mit M setzen) · *Liedtext groß anzeigen* zeigt die aktuelle und die nächste Zeile über der Wellenform |
 | **Stapelverarbeitung** | *Datei → Stapelverarbeitung …*: viele Dateien auf einmal wählen → Stille am Rand abschneiden, Lautstärke angleichen (Spitze -1 dB oder ein LUFS-Ziel), ein-/ausblenden und in ein Format umwandeln · Ergebnis in einen Zielordner, Originale bleiben unverändert · Titelinformationen der Quellen werden übernommen · fehlerhafte Dateien werden einzeln gemeldet |
 | **Titelinformationen (Tags)** | *Datei → Titelinformationen …*: Titel, Interpret, Album, Jahr, Genre, Titelnummer, Kommentar und **Cover** (JPEG/PNG) · werden beim Öffnen gelesen und beim Export geschrieben: MP3 (ID3v2.3), FLAC und OGG (Vorbis-Kommentare mit Cover), WAV (LIST/INFO, ohne Cover) |
 | **Referenz-Vergleich** | *Effekte → Mit Referenz vergleichen …*: ein fertiges Lieblingsstück wählen → Vergleich von Lautheit und Klangfarbe (15 EQ-Bänder), verständliche Zusammenfassung und **EQ-Vorschlag** zum Übernehmen · **A/B-Hören** (Werkzeugleiste oder Taste **B**): Referenz und eigene Aufnahme gleich laut, Umschalten an derselben Stelle |
@@ -378,6 +383,7 @@ die Oberfläche nur in `MusicWorker.App`. So können Mehrspur- und Noten-Editor 
 - [x] **v1.8 – Schneiden:** knackfreie Schnitte, Pausen kürzen, an Markern aufteilen
 - [x] **v1.9 – Reparieren:** Übersteuerung reparieren, Brummen entfernen, spektraler Radierer
 - [x] **v1.10 – Komfort:** Stapelverarbeitung, Titelinformationen mit Cover, Referenz-Vergleich mit EQ-Vorschlag und A/B
+- [x] **v1.11 – Üben & Verstehen:** Tempo-Trainer, Songteile erkennen, Melodie in Noten, Liedtext mitlaufen lassen
 - [ ] **Danach – Aussehen:** weitere Gestaltung der Oberfläche (übernimmt der Auftraggeber)
 
 Den Sprint-Plan mit Status gibt es auch als Board in Miro (*MusicWorker – Sprint-Plan*).
@@ -885,6 +891,20 @@ was bewusst so gebaut ist und was sich später leicht ändern lässt.
   nicht eine Kopie ihres Klangs; schmale, starke Korrekturen klingen künstlich.
 - **A/B gleich laut und an derselben Stelle.** Grund: Nur so hört man wirklich den Klangunterschied. Die Referenz wird
   dafür auf die Lautheit der eigenen Aufnahme gebracht; der Live-EQ wirkt dabei nicht auf die Referenz.
+
+### v1.11 – Üben & Verstehen
+- **Tempo-Trainer erkennt den Schleifen-Rücksprung in der Abspielanzeige.** Grund: So bleibt die Wiedergabe unverändert;
+  der Trainer setzt nur das Übungstempo neu, wofür es schon den nahtlosen Neustart an derselben Stelle gibt.
+- **Songteile über Klangmuster und Lautstärke statt über KI.** Grund: Wiederholte Teile haben dieselben Akkorde; der
+  Refrain ist meist der lauteste wiederholte Teil. Grenzen entstehen, wo sich die letzten 6 Sekunden deutlich von den
+  nächsten 6 unterscheiden; Teile sind mindestens 8 Sekunden lang. Ein Muster nur am Anfang und Ende gilt als Intro/Outro.
+- **Ergebnis als Marker.** Grund: Marker kann man schon verschieben, umbenennen, anspringen und zum Aufteilen nutzen –
+  falsch erkannte Teile korrigiert man mit zwei Klicks.
+- **Melodie nur einstimmig.** Grund: Die vorhandene Tonhöhenerkennung (YIN) findet einen Ton zur Zeit; für Akkorde wäre
+  eine ganz andere, deutlich unsicherere Technik nötig. Ein Median über 50 ms glättet Ausreißer, Abschnitte unter 70 ms
+  gelten als Gleiten.
+- **Liedtext hängt an Markern.** Grund: Marker bleiben in WAV-Dateien gespeichert und lassen sich beim Abspielen mit M
+  im Takt setzen – kein eigenes Dateiformat nötig.
 
 ## Verwendete Bibliotheken
 

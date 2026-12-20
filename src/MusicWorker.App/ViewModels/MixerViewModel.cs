@@ -1283,6 +1283,27 @@ public sealed partial class MixerViewModel : ObservableObject, IDisposable
         StatusText = $"MIDI „{Path.GetFileName(path)}“ importiert: {tracks.Length} Notenspur(en), {tracks.Sum(t => t.Notes.Count)} Noten.";
     }
 
+    /// <summary>Fügt Noten (z. B. aus „Melodie in Noten umwandeln“) als neue Notenspur ein; ein leeres Projekt übernimmt das Tempo.</summary>
+    public TrackViewModel AddNoteTrack(string name, IReadOnlyList<Note> notes, double bpm)
+    {
+        StopPlayback();
+        RecordUndo();
+        if (Tracks.Count == 0)
+        {
+            Bpm = bpm;
+        }
+
+        long bar = MusicalTime.TicksPerBar(BeatsPerBar);
+        var track = CreateTrack(name, Palette[_nextColor++ % Palette.Length]);
+        track.Instrument = new InstrumentSpec(Instruments.FromGeneralMidi(0, 0));
+        long length = Math.Max(bar, (NoteTools.EndOf(notes) + bar - 1) / bar * bar);
+        track.Clips.Add(CreateNoteClip(track, notes, length, 0));
+        Tracks.Add(track);
+        OnStructureChanged();
+        StatusText = $"Notenspur „{name}“ mit {notes.Count} Noten eingefügt.";
+        return track;
+    }
+
     /// <summary>Alle Notenspuren als MIDI-Datei exportieren.</summary>
     [RelayCommand(CanExecute = nameof(CanEditWithTracks))]
     private void ExportMidi()

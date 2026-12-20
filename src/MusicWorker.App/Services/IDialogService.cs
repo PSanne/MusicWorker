@@ -120,6 +120,9 @@ public interface IDialogService
     /// <summary>Fragt einen kurzen Text ab (z. B. Markername); null = abgebrochen.</summary>
     string? AskText(string title, string prompt, string initialText);
 
+    /// <summary>Mehrzeiligen Text eingeben (z. B. einen Liedtext); null = abgebrochen.</summary>
+    string? AskLongText(string title, string prompt, string initialText);
+
     /// <summary>Titelinformationen (Tags und Cover) bearbeiten; null = abgebrochen.</summary>
     MusicWorker.Core.Audio.AudioTags? EditTags(MusicWorker.Core.Audio.AudioTags current, string note);
 

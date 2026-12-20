@@ -141,6 +141,12 @@ public sealed class WpfDialogService : IDialogService
         return dialog.ShowDialog() == true ? dialog.Text : null;
     }
 
+    public string? AskLongText(string title, string prompt, string initialText)
+    {
+        var dialog = new TextInputDialog(title, prompt, initialText, multiline: true) { Owner = Owner };
+        return dialog.ShowDialog() == true ? dialog.Text : null;
+    }
+
     public MusicWorker.Core.Audio.AudioTags? EditTags(MusicWorker.Core.Audio.AudioTags current, string note)
     {
         var dialog = new TagsDialog(current, note) { Owner = Owner };

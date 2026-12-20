@@ -361,6 +361,9 @@
                 <MenuItem Header="Ü_bungsmodus (Tempo &amp; Tonhöhe live) …" Command="{Binding SetupPracticeCommand}"
                           ToolTip="Zum Üben langsamer oder schneller und in einer anderen Tonart abspielen – die Datei bleibt unverändert" />
                 <MenuItem Header="Übungsmodus _zurücksetzen" Command="{Binding ResetPracticeCommand}" />
+                <MenuItem Header="_Tempo-Trainer …" Command="{Binding SetupSpeedTrainerCommand}"
+                          ToolTip="Die Schleife beginnt langsam und wird mit jedem Durchlauf ein Stück schneller – bis zum Zieltempo" />
+                <MenuItem Header="Tempo-Trainer _beenden" Command="{Binding StopSpeedTrainerCommand}" />
                 <Separator />
                 <MenuItem Header="_Aufnahme starten/beenden (Mischpult)" Command="{Binding RecordKeyCommand}" InputGestureText="Strg+R" />
                 <MenuItem Header="_Metronom" IsCheckable="True" IsChecked="{Binding Mixer.IsMetronomeEnabled, Mode=TwoWay}" />
@@ -412,6 +415,10 @@
                 <MenuItem Header="Ak_korde erkennen" Command="{Binding DetectChordsCommand}"
                           ToolTip="Zeigt über der Wellenform, welcher Akkord gerade klingt (Dur und Moll) – ohne KI" />
                 <MenuItem Header="Akkorde als _Marker setzen" Command="{Binding ChordsToMarkersCommand}" />
+                <MenuItem Header="_Songteile erkennen (Intro, Strophe, Refrain …)" Command="{Binding DetectSongStructureCommand}"
+                          ToolTip="Findet die Teile eines Lieds und setzt sie als Marker – mit Bild↑/Bild↓ springst du von Teil zu Teil" />
+                <MenuItem Header="Melodie in _Noten umwandeln …" Command="{Binding TranscribeMelodyCommand}"
+                          ToolTip="Macht aus einer einstimmigen Aufnahme (Gesang, Pfeifen, eine Gitarrenlinie) Noten – als Notenspur oder MIDI-Datei" />
                 <MenuItem Header="Akkorde ausblenden" Command="{Binding HideChordsCommand}" />
                 <Separator />
                 <MenuItem Header="_Taktraster anzeigen" IsCheckable="True" IsChecked="{Binding IsBeatGridVisible, Mode=TwoWay}"
@@ -463,6 +470,11 @@
                 <MenuItem Header="V_erkleinern" Click="OnZoomOutClick" InputGestureText="Strg+Mausrad" />
                 <MenuItem Header="_Ganze Datei" Click="OnZoomFitClick" />
                 <MenuItem Header="_Auswahl einpassen" Click="OnZoomSelectionClick" />
+                <Separator />
+                <MenuItem Header="_Liedtext an Marker verteilen …" Command="{Binding AssignLyricsCommand}"
+                          ToolTip="Zeile 1 kommt an Marker 1 usw. Marker setzt du beim Abspielen mit der Taste M an jedem Zeilenanfang." />
+                <MenuItem Header="Liedtext _groß anzeigen" IsCheckable="True" IsChecked="{Binding IsLyricsVisible, Mode=TwoWay}"
+                          ToolTip="Zeigt beim Abspielen die aktuelle Zeile groß über der Wellenform und darunter die nächste" />
                 <Separator />
                 <MenuItem Header="_Design">
                     <MenuItem Header="_Hell" IsChecked="{Binding IsLightTheme, Mode=OneWay}" Command="{Binding SetThemeCommand}" CommandParameter="Light" />
@@ -1556,6 +1568,17 @@
                                                    SnapToGrid="{Binding SnapToBeats}"
                                                    Chords="{Binding Chords}"
                                                    MarkerCommand="{Binding EditorMarkerCommand}" />
+                            <Border Grid.Row="0" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,26" Padding="18,6"
+                                    CornerRadius="6" IsHitTestVisible="False" Opacity="0.92"
+                                    Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.PanelBorder}" BorderThickness="1"
+                                    Visibility="{Binding IsLyricsVisible, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding CurrentLyric}" FontSize="26" FontWeight="SemiBold" TextAlignment="Center"
+                                               Foreground="{DynamicResource Theme.Foreground}" TextWrapping="Wrap" MaxWidth="900" />
+                                    <TextBlock Text="{Binding NextLyric}" FontSize="15" TextAlignment="Center" Margin="0,2,0,0"
+                                               Foreground="{DynamicResource Theme.ForegroundDim}" TextWrapping="Wrap" MaxWidth="900" />
+                                </StackPanel>
+                            </Border>
                             <Border Grid.Row="1" BorderBrush="#3A3E48" BorderThickness="0,1,0,0"
                                     Visibility="{Binding IsSpectrogramVisible, Converter={StaticResource BoolToVisibility}}">
                                 <controls:SpectrogramView x:Name="Spectrogram"
