@@ -148,6 +148,12 @@ public sealed class AppSettings
     /// <summary>Zuletzt gewähltes Exportformat (wird im Speichern-Dialog vorausgewählt).</summary>
     public string LastExportFormat { get; set; } = "Wav16";
 
+    /// <summary>Eigene Tastenkürzel: Befehlsname (ohne „Command“) → Tastenkombination, z. B. „Ctrl+Shift+M“.</summary>
+    public Dictionary<string, string> CustomShortcuts { get; set; } = [];
+
+    /// <summary>Eigene Vorlagen für die Stapelverarbeitung.</summary>
+    public List<BatchPreset> BatchPresets { get; set; } = [];
+
     /// <summary>Zuletzt gewähltes Lautheitsziel (Index in der Auswahlliste).</summary>
     public int LastLoudnessChoice { get; set; }
 
@@ -196,6 +202,17 @@ public sealed class AppSettings
     public bool WidenerEnabled { get; set; }
 
     public double WidenerWidth { get; set; } = 140;
+}
+
+/// <summary>Eine Vorlage für die Stapelverarbeitung (Werte wie im Dialog: Lautstärke als Listen-Index).</summary>
+public sealed class BatchPreset
+{
+    public string Name { get; set; } = "";
+    public bool TrimSilence { get; set; }
+    public int LevelChoice { get; set; }
+    public double FadeIn { get; set; }
+    public double FadeOut { get; set; }
+    public string Format { get; set; } = "Mp3";
 }
 
 /// <summary>Lädt und speichert <see cref="AppSettings"/> unter %APPDATA%\MusicWorker\settings.json.</summary>

@@ -32,6 +32,8 @@ public sealed class ShortcutsWindow : Window
         [
             ("M", "Marker an der aktuellen Position setzen"),
             ("Bild↑ / Bild↓", "Zum vorherigen / nächsten Marker"),
+            ("B", "A/B: Referenzstück ↔ eigene Aufnahme (nach „Mit Referenz vergleichen“)"),
+            ("V", "Vorher/Nachher: Originaldatei ↔ aktueller Stand"),
             ("Fähnchen anklicken", "Zum Marker springen"),
             ("Fähnchen ziehen", "Marker verschieben"),
             ("Doppelklick aufs Fähnchen", "Marker umbenennen"),

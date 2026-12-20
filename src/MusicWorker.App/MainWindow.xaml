@@ -289,6 +289,8 @@
                           ToolTip="Speichert jeden Abschnitt zwischen zwei Markern als eigene Datei – z. B. einen Konzertmitschnitt in einzelne Songs" />
                 <MenuItem Header="_Stapelverarbeitung (mehrere Dateien) …" Command="{Binding BatchProcessCommand}"
                           ToolTip="Viele Dateien auf einmal: Stille abschneiden, gleich laut machen (Spitze oder LUFS), ein-/ausblenden und in ein Format umwandeln" />
+                <MenuItem Header="_Vorschau-Ausschnitt speichern (z. B. 30 s) …" Command="{Binding SavePreviewClipCommand}"
+                          ToolTip="Speichert einen kurzen Ausschnitt mit Ein- und Ausblenden – automatisch ab dem Refrain oder ab der Auswahl" />
                 <Separator />
                 <MenuItem Header="_Mehrere Aufnahmen abgleichen …" Command="{Binding SyncRecordingsCommand}"
                           ToolTip="Mehrere Aufnahmen desselben Stücks (z. B. Handy, Rekorder, Mischpult) auswählen – MusicWorker legt sie als Spuren ins Mischpult und richtet sie zeitlich genau aufeinander aus." />
@@ -321,6 +323,8 @@
             <MenuItem Header="_Bearbeiten">
                 <MenuItem Header="{Binding UndoText}" Command="{Binding UndoCommand}" InputGestureText="Strg+Z" />
                 <MenuItem Header="{Binding RedoText}" Command="{Binding RedoCommand}" InputGestureText="Strg+Y" />
+                <MenuItem Header="_Verlauf …" Command="{Binding ShowHistoryCommand}"
+                          ToolTip="Alle Bearbeitungsschritte als Liste – direkt zu einem früheren Stand springen" />
                 <Separator />
                 <MenuItem Header="_Ausschneiden" Command="{Binding CutCommand}" InputGestureText="Strg+X" />
                 <MenuItem Header="_Kopieren" Command="{Binding CopyCommand}" InputGestureText="Strg+C" />
@@ -388,12 +392,17 @@
                 <MenuItem Header="_Normalisieren (Spitze auf -1 dB)" Command="{Binding NormalizeCommand}" />
                 <MenuItem Header="Auf _Lautheit normalisieren (LUFS) …" Command="{Binding NormalizeLoudnessCommand}"
                           ToolTip="Auf eine empfundene Lautheit bringen, z. B. -14 LUFS für Spotify/YouTube oder -16 LUFS für Podcasts" />
+                <MenuItem Header="_Mastering-Assistent …" Command="{Binding MasterCommand}"
+                          ToolTip="Fertige Fassung in einem Schritt: Stil und Ziel wählen – Kompressor, Lautheit und Spitzenbegrenzung erledigt MusicWorker" />
                 <MenuItem Header="Lautheit _messen …" Command="{Binding MeasureLoudnessCommand}"
                           ToolTip="Zeigt Gesamtlautheit (LUFS), Lautheitsumfang und echte Spitze – der Auswahl oder der ganzen Datei" />
                 <MenuItem Header="Mit _Referenz vergleichen (EQ-Vorschlag, A/B) …" Command="{Binding CompareReferenceCommand}"
                           ToolTip="Ein fertiges Lieblingsstück wählen: MusicWorker vergleicht Lautheit und Klangfarbe, schlägt Equalizer-Einstellungen vor und lässt dich mit A/B (Taste B) gleich laut vergleichen" />
                 <MenuItem Header="Referenz _hören (A/B)" Command="{Binding ToggleReferenceCommand}" IsCheckable="True"
                           IsChecked="{Binding IsReferenceActive, Mode=OneWay}" InputGestureText="B" />
+                <MenuItem Header="_Vorher/Nachher hören" Command="{Binding ToggleOriginalCommand}" IsCheckable="True"
+                          IsChecked="{Binding IsOriginalActive, Mode=OneWay}" InputGestureText="V"
+                          ToolTip="Wiedergabe zwischen der geöffneten Originaldatei und dem aktuellen Stand umschalten – gleich laut" />
                 <MenuItem Header="_Equalizer in Audio übernehmen" Command="{Binding ApplyEqualizerCommand}" />
                 <MenuItem Header="_Kompressor in Audio übernehmen" Command="{Binding ApplyCompressorCommand}" />
                 <MenuItem Header="E_cho in Audio übernehmen" Command="{Binding ApplyDelayCommand}" />
@@ -442,6 +451,8 @@
             <MenuItem Header="_Stimme &amp; KI">
                 <MenuItem Header="_De-Esser (Zischlaute dämpfen) …" Command="{Binding DeEsserCommand}"
                           ToolTip="Scharfe „s“- und „sch“-Laute leiser machen – für Gesang, Sprache und Podcasts" />
+                <MenuItem Header="_Atemgeräusche leiser …" Command="{Binding ReduceBreathsCommand}"
+                          ToolTip="Findet Atemzüge zwischen Gesang oder Sprache und senkt sie ab" />
                 <MenuItem Header="_Tonhöhe ändern – Klangfarbe erhalten …" Command="{Binding NaturalPitchCommand}"
                           ToolTip="Stimme höher oder tiefer, ohne Micky-Maus- oder Monster-Klang; die Klangfarbe lässt sich auch einzeln verändern" />
                 <Separator />
@@ -476,6 +487,8 @@
                 <MenuItem Header="Liedtext _groß anzeigen" IsCheckable="True" IsChecked="{Binding IsLyricsVisible, Mode=TwoWay}"
                           ToolTip="Zeigt beim Abspielen die aktuelle Zeile groß über der Wellenform und darunter die nächste" />
                 <Separator />
+                <MenuItem Header="Eigene _Tastenkürzel …" Command="{Binding EditShortcutsCommand}"
+                          ToolTip="Häufig genutzten Befehlen eigene Tastenkombinationen geben" />
                 <MenuItem Header="_Design">
                     <MenuItem Header="_Hell" IsChecked="{Binding IsLightTheme, Mode=OneWay}" Command="{Binding SetThemeCommand}" CommandParameter="Light" />
                     <MenuItem Header="_Dunkel" IsChecked="{Binding IsDarkTheme, Mode=OneWay}" Command="{Binding SetThemeCommand}" CommandParameter="Dark" />
@@ -549,6 +562,10 @@
                               Content="A/B" FontWeight="SemiBold" IsEnabled="{Binding HasReference}" ToolTipService.ShowOnDisabled="True"
                               IsChecked="{Binding IsReferenceActive, Mode=TwoWay}"
                               ToolTip="A/B-Vergleich (Taste B): Wiedergabe zwischen eigener Aufnahme und Referenzstück umschalten – beide gleich laut. Referenz laden: Effekte → Mit Referenz vergleichen …" />
+                <ToggleButton Focusable="False" Padding="7,2" Margin="2,0,0,0" Style="{DynamicResource {x:Static ToolBar.ToggleButtonStyleKey}}"
+                              Content="Vorher" IsEnabled="{Binding HasOriginal}" ToolTipService.ShowOnDisabled="True"
+                              IsChecked="{Binding IsOriginalActive, Mode=TwoWay}"
+                              ToolTip="Vorher/Nachher (Taste V): Wiedergabe zwischen Originaldatei und aktuellem Stand umschalten – beide gleich laut" />
             </ToolBar>
             <ToolBar Visibility="{Binding IsEditorTab, Converter={StaticResource BoolToVisibility}}" IsEnabled="{Binding IsStereo}" ToolTipService.ShowOnDisabled="True"
                      ToolTip="Kanal-Werkzeuge (nur für Stereo-Dateien)">

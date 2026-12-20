@@ -58,6 +58,12 @@ public sealed class AudioEditor
 
     public string? RedoDescription => _history.RedoDescription;
 
+    /// <summary>Verlauf: alle rückgängig machbaren Schritte (ältester zuerst).</summary>
+    public IReadOnlyList<string> UndoSteps => _history.UndoDescriptions;
+
+    /// <summary>Verlauf: alle wiederherstellbaren Schritte (nächster zuerst).</summary>
+    public IReadOnlyList<string> RedoSteps => _history.RedoDescriptions;
+
     /// <summary>True, wenn es seit dem Laden bzw. letzten Speichern Änderungen gibt.</summary>
     public bool IsModified => _history.CurrentStateId != _savedStateId;
 

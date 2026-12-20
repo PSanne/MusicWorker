@@ -58,6 +58,12 @@ public sealed class EditHistory
         return entry;
     }
 
+    /// <summary>Beschreibungen der Schritte, die rückgängig gemacht werden können – vom ältesten zum neuesten.</summary>
+    public IReadOnlyList<string> UndoDescriptions => _undo.Select(e => e.Command.Description).ToArray();
+
+    /// <summary>Beschreibungen der rückgängig gemachten Schritte – der nächste zuerst.</summary>
+    public IReadOnlyList<string> RedoDescriptions => _redo.Select(e => e.Command.Description).ToArray();
+
     public bool TryUndo(out HistoryEntry entry)
     {
         if (_undo.Last is null)

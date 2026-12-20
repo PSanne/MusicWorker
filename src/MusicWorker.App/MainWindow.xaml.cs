@@ -26,6 +26,8 @@ public partial class MainWindow : Window
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         Loaded += (_, _) => Waveform.Focus();
+        ApplyCustomShortcuts();
+        viewModel.ShortcutsChanged += (_, _) => ApplyCustomShortcuts();
         Deactivated += (_, _) => viewModel.Notes.ReleaseAllKeys(); // keine „hängenden“ Töne beim Fensterwechsel
         Closed += (_, _) =>
         {
@@ -34,6 +36,31 @@ public partial class MainWindow : Window
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             viewModel.Dispose();
         };
+    }
+
+    private readonly List<KeyBinding> _customBindings = [];
+
+    /// <summary>Eigene Tastenkürzel vorn in die Liste setzen – sie haben damit Vorrang vor den festen.</summary>
+    private void ApplyCustomShortcuts()
+    {
+        foreach (var binding in _customBindings)
+        {
+            InputBindings.Remove(binding);
+        }
+
+        _customBindings.Clear();
+        foreach (var (name, gesture) in _viewModel.CustomShortcuts)
+        {
+            if (!Views.ShortcutText.TryParse(gesture, out var modifiers, out var key) ||
+                _viewModel.GetType().GetProperty(name + "Command")?.GetValue(_viewModel) is not ICommand command)
+            {
+                continue;
+            }
+
+            var binding = new KeyBinding { Command = command, Key = key, Modifiers = modifiers };
+            _customBindings.Add(binding);
+            InputBindings.Insert(0, binding);
+        }
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -219,6 +246,13 @@ public partial class MainWindow : Window
         if (e.Key == Key.M)
         {
             _viewModel.AddMarkerKeyCommand.Execute(null); // Marker setzen (im Noten-Reiter spielt M einen Ton)
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.V && _viewModel.IsEditorTab && _viewModel.ToggleOriginalCommand.CanExecute(null))
+        {
+            _viewModel.ToggleOriginalCommand.Execute(null); // Vorher/Nachher
             e.Handled = true;
             return;
         }

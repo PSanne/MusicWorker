@@ -943,6 +943,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             var mix = await Task.Run(Mixer.RenderMixdown);
             _editor.Load(mix);
+            RememberOriginal(mix);
             FilePath = null;
             DocumentName = "Mixdown";
             LinkedClip = null;
@@ -981,6 +982,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         StopPlayback();
         _editor.Load(clip.Audio);
+        RememberOriginal(clip.Audio);
         FilePath = null;
         DocumentName = $"Clip – {clip.Track.Name}";
         LinkedClip = clip;
@@ -1173,7 +1175,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         try
         {
-            if (!TryPlayReference(start, end, loopStart))
+            if (!TryPlayReference(start, end, loopStart) && !TryPlayOriginal(start, end, loopStart))
             {
                 _playback.Play(Buffer, start, end, IsLooping, AttachLiveEqualizer, loopStart, PlaybackTempo, PracticeSemitones);
             }
@@ -1736,6 +1738,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 _files.Load(path),
                 AudioFileService.SupportsMarkers(path) ? WavMarkers.Read(path) : MarkerList.Empty));
             _editor.Load(buffer, markers);
+            RememberOriginal(buffer);
             Tags = await Task.Run(() => AudioTagFiles.Read(path));
             FilePath = path;
             DocumentName = null;
@@ -2870,7 +2873,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             SetupPracticeCommand, DetectChordsCommand, SetupBeatGridCommand, SelectBarsCommand,
             ShortenPausesCommand, SplitAtMarkersCommand,
             MeasureLoudnessCommand, NormalizeLoudnessCommand, DeclickCommand, RepairSpectrumCommand, SetupSpeedTrainerCommand, DetectSongStructureCommand, TranscribeMelodyCommand, AssignLyricsCommand, EditTagsCommand, CompareReferenceCommand, EraseSpectrumCommand, DeclipCommand, RemoveHumCommand,
-            LearnNoiseProfileCommand, RemoveNoiseCommand,
+            LearnNoiseProfileCommand, RemoveNoiseCommand, MasterCommand, ReduceBreathsCommand, SavePreviewClipCommand, ShowHistoryCommand, ToggleOriginalCommand,
         ];
         foreach (var command in commands)
         {

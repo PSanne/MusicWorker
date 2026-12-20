@@ -4,6 +4,6 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Product>MusicWorker</Product>
-    <Version>1.11.0</Version>
+    <Version>1.12.0</Version>
   </PropertyGroup>
 </Project>

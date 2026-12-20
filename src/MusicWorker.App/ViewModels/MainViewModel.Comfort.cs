@@ -36,6 +36,11 @@ public sealed partial class MainViewModel
 
     partial void OnIsReferenceActiveChanged(bool value)
     {
+        if (value && IsOriginalActive)
+        {
+            IsOriginalActive = false; // nur eins von beiden
+        }
+
         if (!IsPlaying)
         {
             StatusText = value ? $"A/B: Referenz „{ReferenceName}“ ist ausgewählt – Wiedergabe spielt die Referenz." : "A/B: eigene Aufnahme.";
@@ -95,19 +100,40 @@ public sealed partial class MainViewModel
         }
 
         var formats = AudioFileService.ExportFormats;
-        int preferred = Math.Max(0, formats.ToList().FindIndex(f => f.Format == PreferredExportFormat));
-        string[] levelNames = ["Nicht verändern", "Spitze auf -1 dB normalisieren", .. Loudness.Targets.Select(t => "Lautheit: " + t.Name)];
-        var answer = _dialogs.AskParameters(new ParameterRequest(
+        var presets = AllBatchPresets;
+        var presetAnswer = _dialogs.AskParameters(new ParameterRequest(
             $"Stapelverarbeitung – {sources.Count} {(sources.Count == 1 ? "Datei" : "Dateien")}",
+            "Mit einer Vorlage sind die Einstellungen im nächsten Schritt schon ausgefüllt – du kannst sie dort noch anpassen.",
+            [new ChoiceParameter("Vorlage", ["Eigene Einstellungen", .. presets.Select(p => p.Name)], 0)]));
+        if (presetAnswer is null)
+        {
+            return;
+        }
+
+        int presetIndex = (int)Math.Round(presetAnswer[0]) - 1;
+        var preset = presetIndex >= 0 && presetIndex < presets.Count ? presets[presetIndex] : null;
+        int preferred = Math.Max(0, formats.ToList().FindIndex(f => preset is null
+            ? f.Format == PreferredExportFormat
+            : f.Format.ToString() == preset.Format));
+        string[] levelNames = ["Nicht verändern", "Spitze auf -1 dB normalisieren", .. Loudness.Targets.Select(t => "Lautheit: " + t.Name)];
+        var parameters = new List<DialogParameter>
+        {
+            new ChoiceParameter("Stille am Anfang und Ende", ["Behalten", "Abschneiden"], preset?.TrimSilence == true ? 1 : 0, "Schneidet alles ab, was leiser als -50 dB ist (50 ms bleiben als Luft)."),
+            new ChoiceParameter("Lautstärke", levelNames, Math.Clamp(preset?.LevelChoice ?? 0, 0, levelNames.Length - 1), "LUFS-Ziele sorgen dafür, dass alle Dateien gleich laut klingen – ideal für ein Album oder eine Podcast-Reihe."),
+            new SliderParameter("Einblenden", 0, 10, preset?.FadeIn ?? 0, 0.1, "s", "0 = nicht einblenden."),
+            new SliderParameter("Ausblenden", 0, 10, preset?.FadeOut ?? 0, 0.1, "s", "0 = nicht ausblenden."),
+            new ChoiceParameter("Format", formats.Select(f => f.Name).ToList(), preferred),
+        };
+        if (preset is null)
+        {
+            parameters.Add(new ChoiceParameter("Als Vorlage speichern", ["Nein", "Ja – Namen im nächsten Schritt eingeben"], 0));
+        }
+
+        var answer = _dialogs.AskParameters(new ParameterRequest(
+            preset is null ? "Stapelverarbeitung – Einstellungen" : $"Stapelverarbeitung – Vorlage „{preset.Name}“",
             "Jede Datei wird geöffnet, mit diesen Schritten bearbeitet und im gewählten Format in einen Zielordner gespeichert. " +
             "Die Originale bleiben unverändert; vorhandene Titelinformationen werden übernommen.",
-            [
-                new ChoiceParameter("Stille am Anfang und Ende", ["Behalten", "Abschneiden"], 0, "Schneidet alles ab, was leiser als -50 dB ist (50 ms bleiben als Luft)."),
-                new ChoiceParameter("Lautstärke", levelNames, 0, "LUFS-Ziele sorgen dafür, dass alle Dateien gleich laut klingen – ideal für ein Album oder eine Podcast-Reihe."),
-                new SliderParameter("Einblenden", 0, 10, 0, 0.1, "s", "0 = nicht einblenden."),
-                new SliderParameter("Ausblenden", 0, 10, 0, 0.1, "s", "0 = nicht ausblenden."),
-                new ChoiceParameter("Format", formats.Select(f => f.Name).ToList(), preferred),
-            ]));
+            parameters));
         if (answer is null)
         {
             return;
@@ -121,6 +147,15 @@ public sealed partial class MainViewModel
             FadeInSeconds: answer[2],
             FadeOutSeconds: answer[3]);
         var format = formats[Math.Clamp((int)Math.Round(answer[4]), 0, formats.Count - 1)];
+        if (answer.Length > 5 && answer[5] >= 0.5 &&
+            _dialogs.AskText("Vorlage speichern", "Name der Vorlage:", "Meine Vorlage") is { } presetName && !string.IsNullOrWhiteSpace(presetName))
+        {
+            SaveBatchPreset(new BatchPreset
+            {
+                Name = presetName.Trim(), TrimSilence = options.TrimSilence, LevelChoice = level,
+                FadeIn = options.FadeInSeconds, FadeOut = options.FadeOutSeconds, Format = format.Format.ToString(),
+            });
+        }
         if (_dialogs.ShowFolderDialog("Zielordner für die bearbeiteten Dateien wählen") is not { } folder)
         {
             return;
@@ -219,6 +254,7 @@ public sealed partial class MainViewModel
             samples[i] = Math.Clamp(samples[i] * gain, -1f, 1f);
         }
 
+        _lastReferenceGains = result.SuggestedGainsDb;
         _referencePlayback = new AudioBuffer(samples, reference.SampleRate, reference.Channels);
         ReferenceName = Path.GetFileNameWithoutExtension(path);
         OnPropertyChanged(nameof(HasReference));

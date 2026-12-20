@@ -153,6 +153,12 @@ public sealed class WpfDialogService : IDialogService
         return dialog.ShowDialog() == true ? dialog.Result : null;
     }
 
+    public IReadOnlyDictionary<string, string>? EditShortcuts(IReadOnlyList<ShortcutEntry> entries)
+    {
+        var dialog = new ShortcutEditorWindow(entries) { Owner = Owner };
+        return dialog.ShowDialog() == true ? dialog.Result : null;
+    }
+
     public void ShowInfo(string message, string title)
     {
         if (Owner is { } owner)

@@ -37,6 +37,9 @@ public sealed record SliderParameter(string Label, double Minimum, double Maximu
 public sealed record ChoiceParameter(string Label, IReadOnlyList<string> Options, int Selected, string Hint = "")
     : DialogParameter(Label, Hint);
 
+/// <summary>Ein Befehl im Tastenkürzel-Editor: Name (ohne „Command“), Anzeigetext, festes Kürzel (nur zur Info) und eigenes Kürzel.</summary>
+public sealed record ShortcutEntry(string Command, string Label, string BuiltIn, string? Custom);
+
 /// <summary>Dialog mit mehreren Einstellungen (z. B. Autotune).</summary>
 public sealed record ParameterRequest(string Title, string Intro, IReadOnlyList<DialogParameter> Parameters);
 
@@ -126,7 +129,11 @@ public interface IDialogService
     /// <summary>Titelinformationen (Tags und Cover) bearbeiten; null = abgebrochen.</summary>
     MusicWorker.Core.Audio.AudioTags? EditTags(MusicWorker.Core.Audio.AudioTags current, string note);
 
+    /// <summary>Eigene Tastenkürzel bearbeiten; liefert Befehl → Kürzel (nur belegte) oder null = abgebrochen.</summary>
+    IReadOnlyDictionary<string, string>? EditShortcuts(IReadOnlyList<ShortcutEntry> entries);
+
     /// <summary>Hinweis mit nur einem „OK“-Knopf.</summary>
+
     void ShowInfo(string message, string title);
 
     void ShowError(string message);

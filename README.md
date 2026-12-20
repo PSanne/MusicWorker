@@ -19,6 +19,7 @@ Musikliebhaber ohne Vorkenntnisse. **Version 1.0** umfasst:
 - **Reparieren (seit 1.9):** **Übersteuerung reparieren** (Declipper), **Brummen entfernen** (50/60 Hz, automatisch erkannt) und der **spektrale Radierer** auf Umschalt+Entf
 - **Komfort (seit 1.10):** **Stapelverarbeitung** vieler Dateien (Stille abschneiden, gleich laut, Ein-/Ausblenden, Format), **Titelinformationen mit Cover** beim Export und **Referenz-Vergleich** mit EQ-Vorschlag und A/B-Hören
 - **Üben & Verstehen (seit 1.11):** **Tempo-Trainer** (Schleife wird mit jedem Durchlauf schneller), **Songteile erkennen** (Intro, Strophe, Refrain … als Marker), **Melodie in Noten umwandeln** und **Liedtext** groß mitlaufen lassen
+- **Klang & Bedienung (seit 1.12):** **Mastering-Assistent**, **Atemgeräusche leiser**, **Vorher/Nachher** (Taste V), **Vorschau-Ausschnitt**, **Verlauf als Liste**, **eigene Tastenkürzel** und **Vorlagen für die Stapelverarbeitung**
 
 ## Aufnahmen abgleichen (Version 1.3)
 
@@ -194,6 +195,13 @@ ganze Datei), laufen im Hintergrund und lassen sich mit Strg+Z zurücknehmen.
 | **Stapelverarbeitung** | *Datei → Stapelverarbeitung …*: viele Dateien auf einmal wählen → Stille am Rand abschneiden, Lautstärke angleichen (Spitze -1 dB oder ein LUFS-Ziel), ein-/ausblenden und in ein Format umwandeln · Ergebnis in einen Zielordner, Originale bleiben unverändert · Titelinformationen der Quellen werden übernommen · fehlerhafte Dateien werden einzeln gemeldet |
 | **Titelinformationen (Tags)** | *Datei → Titelinformationen …*: Titel, Interpret, Album, Jahr, Genre, Titelnummer, Kommentar und **Cover** (JPEG/PNG) · werden beim Öffnen gelesen und beim Export geschrieben: MP3 (ID3v2.3), FLAC und OGG (Vorbis-Kommentare mit Cover), WAV (LIST/INFO, ohne Cover) |
 | **Referenz-Vergleich** | *Effekte → Mit Referenz vergleichen …*: ein fertiges Lieblingsstück wählen → Vergleich von Lautheit und Klangfarbe (15 EQ-Bänder), verständliche Zusammenfassung und **EQ-Vorschlag** zum Übernehmen · **A/B-Hören** (Werkzeugleiste oder Taste **B**): Referenz und eigene Aufnahme gleich laut, Umschalten an derselben Stelle |
+| **Mastering-Assistent** | *Effekte → Mastering-Assistent …*: Stil (sanft, ausgewogen, druckvoll) und Ziel (z. B. Spotify -14 LUFS) wählen → Kompressor, Lautheit und Spitzenbegrenzung (-1 dBTP) in einem Schritt · auf Wunsch mit der Klangfarbe aus dem Referenz-Vergleich |
+| **Atemgeräusche leiser** | *Stimme & KI → Atemgeräusche leiser …*: findet kurze, leise, rauschige Stellen zwischen Gesang oder Sprache und senkt sie um 3–30 dB ab |
+| **Vorher/Nachher** | Werkzeugleiste *Vorher* oder Taste **V**: spielt die Datei, wie sie geöffnet wurde – gleich laut wie der aktuelle Stand, Umschalten an derselben Stelle |
+| **Vorschau-Ausschnitt** | *Datei → Vorschau-Ausschnitt speichern …*: 10–90 Sekunden mit Ein- und Ausblenden, automatisch ab dem Refrain (oder der lautesten Stelle) oder ab der Auswahl |
+| **Verlauf** | *Bearbeiten → Verlauf …*: alle Bearbeitungsschritte als Liste – direkt zu einem früheren Stand springen und mit Wiederholen zurück |
+| **Eigene Tastenkürzel** | *Ansicht → Eigene Tastenkürzel …*: 30 häufige Befehle mit Strg/Alt-Kombinationen oder F1–F12 belegen · gilt zusätzlich zu den festen Kürzeln und hat Vorrang |
+| **Stapel-Vorlagen** | Stapelverarbeitung mit Vorlagen „Podcast“, „Album fürs Handy“ und „Archiv (FLAC)“ · eigene Einstellungen als Vorlage speichern |
 | **An Markern aufteilen** | *Datei → An Markern aufteilen …*: jeder Abschnitt zwischen zwei Markern wird eine eigene Datei („Konzert 01 – Intro.mp3“, „Konzert 02 – Song 2.mp3“ …) – im gewählten Format, auf Wunsch mit Live-Effekten |
 | **Live-Equalizer** | **15 Bänder** von 25 Hz bis 16 kHz (2/3-Oktave, ±12 dB) · Vorverstärkung · 13 Voreinstellungen (Bass-Boost, Rock, Stimme, Loudness …) · **wirkt sofort beim Abspielen** · **Pro-Kanal-EQ:** links und rechts getrennt einstellbar · Ein/Aus für Vorher-/Nachher-Vergleich · „In Audio übernehmen“ · beim Export einrechenbar · Schutz vor Übersteuerung · Einstellung wird gespeichert |
 | **Live-Hall** | Freeverb-Hall mit **Drehreglern**: Stärke **pro Kanal** (links/rechts), Raumgröße, Dämpfung · wirkt sofort beim Abspielen · „In Audio übernehmen“ (bei der ganzen Datei mit Ausklingen am Ende) · beim Export einrechenbar |
@@ -384,6 +392,7 @@ die Oberfläche nur in `MusicWorker.App`. So können Mehrspur- und Noten-Editor 
 - [x] **v1.9 – Reparieren:** Übersteuerung reparieren, Brummen entfernen, spektraler Radierer
 - [x] **v1.10 – Komfort:** Stapelverarbeitung, Titelinformationen mit Cover, Referenz-Vergleich mit EQ-Vorschlag und A/B
 - [x] **v1.11 – Üben & Verstehen:** Tempo-Trainer, Songteile erkennen, Melodie in Noten, Liedtext mitlaufen lassen
+- [x] **v1.12 – Klang & Bedienung:** Mastering-Assistent, Atemgeräusche, Vorher/Nachher, Vorschau-Ausschnitt, Verlauf, eigene Tastenkürzel, Stapel-Vorlagen
 - [ ] **Danach – Aussehen:** weitere Gestaltung der Oberfläche (übernimmt der Auftraggeber)
 
 Den Sprint-Plan mit Status gibt es auch als Board in Miro (*MusicWorker – Sprint-Plan*).
@@ -905,6 +914,19 @@ was bewusst so gebaut ist und was sich später leicht ändern lässt.
   gelten als Gleiten.
 - **Liedtext hängt an Markern.** Grund: Marker bleiben in WAV-Dateien gespeichert und lassen sich beim Abspielen mit M
   im Takt setzen – kein eigenes Dateiformat nötig.
+
+### v1.12 – Klang & Bedienung
+- **Mastering als feste Kette statt als „intelligente“ Analyse.** Grund: Kompressor und Lautheit gibt es schon und sie
+  sind getestet; drei Stile decken die häufigen Wünsche ab. Vor dem Kompressor wird auf -16 LUFS vorgepegelt, damit die
+  Schwelle bei leisen und lauten Mischungen gleich wirkt.
+- **Atemgeräusche über Pegel und Rauschanteil.** Grund: Atem ist leiser als Gesang und rauschiger (viele Nulldurchgänge);
+  nur Stellen von 80 ms bis 1,2 s gelten als Atem, damit Pausen und Zischlaute unberührt bleiben. Absenken statt
+  Löschen klingt natürlicher.
+- **Vorher/Nachher spielt die geöffnete Datei, gleich laut.** Grund: Lauter klingt immer „besser“; ohne Angleichung wäre
+  der Vergleich wertlos. Es wird nur die Wiedergabe umgeschaltet, nichts wird verändert.
+- **Verlauf springt über Rückgängig/Wiederholen.** Grund: Kein zweites Speichermodell nötig; jeder Stand bleibt erreichbar.
+- **Eigene Kürzel nur mit Strg/Alt oder F-Tasten.** Grund: Einzelne Buchstaben würden das Tippen in Textfeldern stören.
+- **Stapel-Vorlagen als eigener erster Schritt.** Grund: Der bisherige Dialog bleibt gleich; die Vorlage füllt ihn nur vor.
 
 ## Verwendete Bibliotheken
 

@@ -175,6 +175,7 @@ public sealed partial class MainViewModel
             IsBusy = true;
             var buffer = await Task.Run(() => _files.Load(audioPath));
             _editor.Load(buffer, info.Markers.Select(m => new Marker(m.Name, m.Frame)).ToArray());
+            RememberOriginal(buffer);
             _editor.MarkUnsaved();
             FilePath = info.OriginalPath;
             DocumentName = info.OriginalPath is null ? info.DisplayName : null;
